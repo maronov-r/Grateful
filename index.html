@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kosi Gratitude</title>
-<meta name="claude:search" content="A sleek gratitude app built around a 3D glass kiddush cup and Jewish values. Press and hold the cup until it fills with golden light and bursts into sparks, revealing a gratitude prompt about Hashem, mitzvot, people, the body or creation; answer in your head or write it down. Written answers go to a board, a seven-day row tracks your streak, and Hebrew terms come with transliteration and English. Minimal grey interface with frosted glass cards, like a modern habit tracker or gratitude journal.">
+<title>Todah Gratitude</title>
+<meta name="claude:search" content="A sleek gratitude app built on Jewish values. Tap a glossy 3D Star of David, dreidel or gem and it bursts into shards, revealing a card with one Jewish teaching and a gratitude question drawn from it; flick the object to spin it like a fidget toy. Hebrew is shown in blue with transliteration and English under it, written answers go to a board, and a seven-day row tracks your streak. Minimal grey interface with frosted glass cards, like a modern habit tracker or gratitude journal.">
 <meta name="theme-color" content="#e6e6e6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,50 +12,54 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE sleek and calm, a modern habit app about hakarat hatov
-   IDEA kosi r'vayah, "my cup overflows": press and hold to fill a kiddush cup until it bursts with thanks
-   PICTURE WebGL glass bowl on a silver stem, golden light rising inside, a spark burst at the top
-   COLOUR flat grey ground, near-black ink, white surfaces, frosted glass; gold light is the only colour
+/* VOICE sleek and calm, a modern habit app about saying thank you
+   IDEA a fidget object on a grey stage: flick it to spin, tap it and it bursts into a teaching and a question
+   PICTURE WebGL glossy blue Star of David (or dreidel, or gem) floating over its shadow, shattering into shards on tap
+   COLOUR flat grey ground, near-black ink, white surfaces, frosted glass; one blue for the object and all Hebrew
    TYPE Inter Tight 800 tight display + JetBrains Mono labels + Noto Sans Hebrew
    LAYOUT tabs on top, centred title, stage fills the middle, counts and 7-day row at the bottom; sheets are glass */
-:root{color-scheme:light dark;--bg:light-dark(#e6e6e6,#0f0f10);--ink:light-dark(#262626,#ededed);--mut:light-dark(#8a8a8a,#8c8c8f);--faint:light-dark(#c3c3c3,#3a3a3d);--card:light-dark(#ffffff,#1c1c1e);--gold:light-dark(#b07a00,#ffc44d);--glass:light-dark(rgba(255,255,255,.58),rgba(36,36,40,.58));--gedge:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.1));--shadow:light-dark(rgba(0,0,0,.12),rgba(0,0,0,.5))}
+:root{color-scheme:light dark;--bg:light-dark(#e6e6e6,#0f0f10);--ink:light-dark(#232323,#efefef);--mut:light-dark(#7d7d7d,#96969a);--faint:light-dark(#bdbdbd,#3c3c40);--card:light-dark(#ffffff,#1c1c1e);--he:light-dark(#1d4ed8,#8fb0ff);--glass:light-dark(rgba(255,255,255,.62),rgba(36,36,40,.62));--gedge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1));--shadow:light-dark(rgba(0,0,0,.12),rgba(0,0,0,.5))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-[lang=he]{font-family:"Noto Sans Hebrew",sans-serif}
+p{margin:0}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}
 h1,h2{font-weight:800;letter-spacing:-.045em;line-height:1;margin:0}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border:1px solid var(--gedge);box-shadow:0 18px 50px var(--shadow)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);border:1px solid var(--gedge);box-shadow:0 18px 50px var(--shadow)}
+/* one rule for Hebrew everywhere: Hebrew in blue, then how to say it, then what it means */
+.he{font-family:"Noto Sans Hebrew",sans-serif;color:var(--he);font-weight:600;text-align:left;line-height:1.35}
+.tri .he{font-size:24px}
+.tri .tr{font-weight:600;font-size:16px;margin-top:2px}
+.tri .en{color:var(--mut);font-size:15px}
+.tri .src{color:var(--mut);font-size:11px;margin-top:6px}
 .top{display:flex;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(5vw,16px) 6px;position:relative;z-index:2}
-.mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
-.mark svg{width:18px}
-.tabs{flex:1;display:flex;justify-content:center;gap:clamp(14px,4vw,30px)}
+.top .sp{width:44px;flex:none}
+.tabs{flex:1;display:flex;justify-content:center;gap:clamp(16px,5vw,32px)}
 .tabs button{border:0;background:none;min-height:44px;padding:0 2px;font-size:14px;color:var(--faint);position:relative}
 .tabs button[aria-pressed=true]{color:var(--ink)}
 .tabs button[aria-pressed=true]::after{content:"";position:absolute;left:20%;right:20%;bottom:6px;height:2px;border-radius:2px;background:var(--ink)}
-.plus{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;flex:none}
-.plus svg{width:20px}
-button:focus-visible,input:focus-visible,.stage:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.rbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--he)}
+.rbtn svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible,.stage:focus-visible{outline:2px solid var(--he);outline-offset:3px}
 main{flex:1;display:flex;flex-direction:column}
 .view{flex:1;display:flex;flex-direction:column}
 .view[hidden]{display:none}
-#v-tree{align-items:center;text-align:center;padding:10px 16px 18px}
-#v-tree h1{font-size:clamp(40px,10vw,56px);margin-top:10px}
-.greet{margin:10px 0 0;font-size:17px;line-height:1.35;max-width:30em}
-.greet [lang=he]{font-weight:600}
-.greet i{font-style:normal;color:var(--mut)}
-.stage{position:relative;flex:1;width:100%;min-height:300px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:24px}
+#v-tree{align-items:center;text-align:center;padding:14px 16px 18px}
+#v-tree h1{font-size:clamp(44px,11vw,60px)}
+#v-tree h1 .he{font-size:.56em;margin-inline-start:.28em;letter-spacing:0;font-weight:600}
+.lede{font-size:12px;color:var(--mut);margin-top:10px}
+.stage{position:relative;flex:1;width:100%;min-height:300px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;border-radius:24px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.flash{position:absolute;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,92,.55),rgba(255,206,92,.18) 40%,transparent 70%);opacity:0;transform:scale(.2);pointer-events:none}
-.flash.go{animation:flash .9s ease-out}
+.flash{position:absolute;left:50%;top:46%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--he) 30%,transparent),transparent 70%);opacity:0;transform:scale(.15);pointer-events:none}
+.flash.go{animation:flash .7s ease-out}
 @keyframes flash{15%{opacity:1}100%{opacity:0;transform:scale(1)}}
-.fallback{position:absolute;inset:0;display:grid;place-items:center}
-.fallback svg{height:70%;max-height:360px}
-.hint{font-size:12px;color:var(--mut);margin:0 0 14px;min-height:1.5em}
-.hint.on{color:var(--gold)}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--he)}
+.fallback svg{height:60%;max-height:300px;transition:transform .25s,opacity .25s}
+.fallback.gone svg{transform:scale(1.6);opacity:0}
+.hint{font-size:12px;color:var(--mut);margin-bottom:16px}
 .count{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:18px}
 .count b{font-weight:500;font-size:17px}
 .count small{font-size:12px;color:var(--mut)}
@@ -67,8 +71,8 @@ main{flex:1;display:flex;flex-direction:column}
 .day.on small{color:var(--ink)}
 .day.now::after{content:"";position:absolute;bottom:-8px;width:26px;height:2px;border-radius:2px;background:var(--ink)}
 .page{padding:18px max(5vw,16px) 48px;max-width:1180px;width:100%;margin:0 auto;gap:18px}
-.page h2{font-size:clamp(40px,9vw,56px)}
-.sub{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.page h2{font-size:clamp(44px,10vw,60px)}
+.sub{margin-top:10px;font-size:12px;color:var(--mut)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px}
 .stats div{background:var(--card);border-radius:20px;padding:12px 14px}
 .stats b{display:block;font-size:clamp(24px,6vw,32px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
@@ -76,45 +80,40 @@ main{flex:1;display:flex;flex-direction:column}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #q{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:999px;color:var(--ink);flex:1 1 220px;max-width:340px;box-shadow:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:0;background:none;border-radius:999px;min-height:36px;padding:0 12px;font-size:12px;color:var(--mut);display:inline-flex;align-items:center;gap:7px}
+.chip{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font-size:12px;color:var(--mut)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
-.note{background:var(--card);border-radius:24px;padding:18px 18px 10px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;align-items:start}
+.note{background:var(--card);border-radius:24px;padding:18px 18px 8px}
 .note.sample{opacity:.6}
-.nh{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mut)}
-.nh [lang=he]{margin-inline-start:auto;font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink)}
-.ntr{margin:4px 0 0;font-size:13px;color:var(--mut)}
-.nq{margin:12px 0 6px;font-size:14px;color:var(--mut);line-height:1.4}
-.nt{margin:0 0 12px;font-size:19px;font-weight:500;letter-spacing:-.01em;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
-.nf{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--mut);border-top:1px solid var(--bg);padding-top:6px}
-.nf time{margin-inline-end:auto;white-space:nowrap}
+.nh{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mut)}
+.nh time{white-space:nowrap}
+.nt{margin:12px 0 10px;font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.nq{font-size:14px;color:var(--mut);line-height:1.4;margin-bottom:12px}
+.note .tri{border-top:1px solid var(--bg);padding-top:10px}
+.note .tri .he{font-size:18px}
+.note .tri .tr{font-size:14px}
+.note .tri .en{font-size:14px}
+.nf{display:flex;justify-content:flex-end;gap:2px;margin-top:6px}
 .nf button{border:0;background:none;color:var(--mut);min-height:36px;padding:0 8px;border-radius:10px;font-size:11px}
 .nf button:hover{color:var(--ink);background:var(--bg)}
-.small{font-size:14px;color:var(--mut);margin:0}
+.small{font-size:14px;color:var(--mut)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px}
+.legend .he{font-size:15px}
+.legend b{font-weight:600}
+.legend span:last-child{color:var(--mut)}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.gl div{background:var(--card);border-radius:20px;padding:14px 16px}
-.gl b{font-weight:600;font-size:17px}
-.gl [lang=he]{float:inline-end;font-size:19px}
-.gl p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.gl .tri{background:var(--card);border-radius:20px;padding:14px 16px}
+.gl .tri .he{font-size:22px}
 .sheet{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom));z-index:5}
 .sheet[hidden]{display:none}
-.card{position:relative;width:min(540px,100%);border-radius:30px;padding:22px 22px 18px;max-height:calc(100% - 24px);overflow:auto;animation:up .45s cubic-bezier(.2,.9,.3,1.15)}
+.card{position:relative;width:min(540px,100%);border-radius:30px;padding:22px;max-height:calc(100% - 24px);overflow:auto;animation:up .45s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes up{from{transform:translateY(80px) scale(.96);opacity:0}}
-.cathead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);padding-inline-end:44px}
-.term{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:12px 0 0}
-.term [lang=he]{font-size:26px;font-weight:600;line-height:1.2}
-.term i{font-style:normal;font-weight:600;font-size:17px}
-.term span:last-child{flex-basis:100%;font-size:14px;color:var(--mut)}
-.prompt{font-size:clamp(24px,5vw,29px);font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:16px 0;text-wrap:balance}
-textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);resize:vertical}
+.cathead{font-size:12px;color:var(--mut);padding-inline-end:52px;margin-bottom:14px}
+.card .tri{padding-bottom:16px;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.prompt{font-size:clamp(24px,5.4vw,29px);font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:16px 0;text-wrap:balance}
+textarea{display:block;width:100%;font:inherit;font-size:16px;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--ink);resize:vertical;margin-bottom:14px}
 textarea:focus{outline:2px solid var(--ink)}
-.teach{margin:14px 0 16px;font-size:14px;color:var(--mut)}
-.teach p{margin:0}
-.teach [lang=he]{font-size:18px;color:var(--ink)}
-.teach i{font-style:normal;color:var(--ink)}
-.teach small{display:block;margin-top:4px;font-size:11px}
 .acts{display:flex;gap:10px}
 .btn{min-height:52px;border-radius:999px;padding:0 20px;border:0;white-space:nowrap}
 .btn.ghost{background:color-mix(in srgb,var(--card) 70%,transparent);font-size:13px}
@@ -123,23 +122,23 @@ textarea:focus{outline:2px solid var(--ink)}
 .x svg{width:14px}
 #toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-10px);padding:10px 18px;border-radius:999px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:.25s;z-index:6;font-size:15px}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast button{border:0;background:none;font-weight:600;min-height:32px;color:var(--gold)}
+#toast button{border:0;background:none;font-weight:600;min-height:32px;color:var(--he)}
 @media(max-width:600px){.notes{grid-template-columns:minmax(0,1fr)}.btn.ghost{padding:0 16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="mark glass" aria-hidden="true"><svg viewBox="0 0 20 28"><path d="M2 2h16c0 6-2 11-8 12C4 13 2 8 2 2Z" fill="#e8a91c"/><path d="M10 14v9M5 26h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
-  <nav class="tabs mono" aria-label="Views"><button data-v="tree" aria-pressed="true">Cup</button><button data-v="board" aria-pressed="false">Board<span id="nb"></span></button><button data-v="words" aria-pressed="false">Words</button></nav>
-  <button class="plus glass" id="plus" aria-label="Fill the cup now"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <span class="sp"></span>
+  <nav class="tabs mono" aria-label="Views"><button data-v="tree" aria-pressed="true">Today</button><button data-v="board" aria-pressed="false">Board<span id="nb"></span></button><button data-v="words" aria-pressed="false">Words</button></nav>
+  <button class="rbtn glass" id="shape" aria-label="Change the shape"></button>
 </header>
 <main>
   <section id="v-tree" class="view">
-    <h1>Kosi <span lang="he" style="font-weight:600;color:var(--mut);font-size:.6em">כּוֹסִי</span></h1>
-    <p class="greet" id="greet">My cup overflows</p>
-    <div class="stage" id="stage" role="button" tabindex="0" aria-label="Press and hold to fill the cup. When it overflows you get a gratitude prompt."><div class="flash" id="flash"></div></div>
-    <p class="hint mono" id="hint">Press and hold the cup</p>
+    <h1>Todah<span class="he" lang="he">תּוֹדָה</span></h1>
+    <p class="lede mono">Thank you</p>
+    <div class="stage" id="stage" role="button" tabindex="0" aria-label="Tap for a gratitude prompt. Drag to spin."><div class="flash" id="flash"></div></div>
+    <p class="hint mono" id="hint">Tap for a gratitude · flick to spin</p>
     <div class="count"><b class="mono" id="cnt">0 today</b><small class="mono" id="cnt2">0 all time</small></div>
     <div class="week mono" id="week" aria-label="Last seven days"></div>
   </section>
@@ -152,18 +151,17 @@ textarea:focus{outline:2px solid var(--ink)}
     <p class="small" id="where"></p>
   </section>
   <section id="v-words" class="view page" hidden>
-    <div><h2>Words</h2><p class="sub mono">Hebrew · how to say it · what it means</p></div>
+    <div><h2>Words</h2><p class="legend"><span class="he" lang="he">עִבְרִית</span><b>How to say it</b><span>What it means</span></p></div>
     <div class="gl" id="glist"></div>
   </section>
 </main>
 <div id="sheet" class="sheet" hidden>
   <div class="card glass" role="dialog" aria-modal="true" aria-labelledby="pq">
     <button id="close" class="x" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    <div class="cathead mono"><span class="dot" id="pdot"></span><span id="pc"></span></div>
-    <p class="term"><span lang="he" dir="rtl" id="phe"></span><i id="ptr"></i><span id="pmean"></span></p>
+    <p class="cathead mono" id="pc"></p>
+    <div class="tri" id="ptri"></div>
     <p id="pq" class="prompt"></p>
     <textarea id="txt" rows="2" placeholder="Write it down if you like. Written ones go on your board." aria-label="Your answer (optional)"></textarea>
-    <div class="teach" id="teach"></div>
     <div class="acts"><button id="other" class="btn ghost mono">Another</button><button id="keep" class="btn primary">Thank You, Hashem</button></div>
   </div>
 </div>
@@ -171,216 +169,211 @@ textarea:focus{outline:2px solid var(--ink)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const CATS={
-  body:{en:"Your body",tr:"Asher Yatzar",he:"אֲשֶׁר יָצַר",mean:"\u201cWho formed\u201d: the blessing thanking Hashem for a healthy body",c:"#c0122f",
-    th:"ברוך אתה ה׳ רופא כל בשר ומפליא לעשות",tt:"Baruch Atah Hashem, rofei chol basar umafli la'asot",te:"Blessed are You, Hashem, who heals all flesh and does wonders.",ts:"From the Asher Yatzar blessing, said after using the bathroom"},
-  world:{en:"Creation",tr:"Ma'aseh Bereishit",he:"מַעֲשֵׂה בְרֵאשִׁית",mean:"\u201cThe work of creation\u201d",c:"#3d7a4b",
-    th:"ברוך אתה ה׳ ... עושה מעשה בראשית",tt:"Baruch Atah Hashem ... oseh ma'aseh vereishit",te:"Blessed are You, Hashem ... who makes the work of creation.",ts:"Said on seeing mountains, lightning and other wonders of nature"},
-  people:{en:"People",tr:"Hakarat HaTov",he:"הַכָּרַת הַטּוֹב",mean:"\u201cRecognizing the good\u201d that others do for you",c:"#b0581a",
-    th:"בירא דשתית מיניה לא תשדי ביה קלא",tt:"Bira d'shatit minei, la tishdei bei kala",te:"Don't throw a stone into a well you once drank from.",ts:"Talmud, Bava Kamma 92b (Aramaic)"},
-  small:{en:"Small things",tr:"Shehakol",he:"שֶׁהַכֹּל",mean:"\u201cThat everything\u2026\u201d: the blessing over everyday food and drink",c:"#9b2f6b",
-    th:"שהכל נהיה בדברו",tt:"Shehakol nihyeh bidvaro",te:"Everything came to be by His word.",ts:"The blessing said before water and many foods"},
-  mitzvot:{en:"Mitzvot",tr:"Mitzvot",he:"מִצְווֹת",mean:"\u201cCommandments\u201d: the good deeds Hashem asks of us",c:"#866000",
-    th:"מצוה גוררת מצוה",tt:"Mitzvah goreret mitzvah",te:"One good deed leads to another.",ts:"Pirkei Avot (Ethics of the Fathers) 4:2"},
-  hard:{en:"Hard days",tr:"Gam Zu L'Tovah",he:"גַּם זוּ לְטוֹבָה",mean:"\u201cThis too is for the good\u201d",c:"#574a8c",
-    th:"גם זו לטובה",tt:"Gam zu l'tovah",te:"This too is for the good.",ts:"What Nachum Ish Gamzu said about every hardship, Talmud, Taanit 21a"},
-  portion:{en:"What you have",tr:"Sameach B'Chelko",he:"שָׂמֵחַ בְּחֶלְקוֹ",mean:"\u201cHappy with your portion\u201d",c:"#236f80",
-    th:"איזהו עשיר? השמח בחלקו",tt:"Eizehu ashir? Hasame'ach b'chelko",te:"Who is rich? One who is happy with what they have.",ts:"Pirkei Avot (Ethics of the Fathers) 4:1"}
-};
+const CATS={body:"Your body",world:"Creation",people:"People",small:"Small things",mitzvot:"Good deeds",hard:"Hard days",portion:"What you have"};
+/* each teaching carries the questions that come straight out of it */
+const TEACH=[
+ {id:"modeh",cat:"body",he:"מוֹדֶה אֲנִי לְפָנֶיךָ",tr:"Modeh ani lefanecha",en:"I give thanks before You.",src:"The first words said on waking up",q:["You woke up this morning. What's one thing you're glad you get to do today?","What was the first good thing you noticed today?"]},
+ {id:"rofei",cat:"body",he:"רוֹפֵא כָל בָּשָׂר וּמַפְלִיא לַעֲשׂוֹת",tr:"Rofei chol basar umafli la'asot",en:"Who heals all flesh and does wonders.",src:"Asher Yatzar, the blessing for a working body",q:["Name one part of your body that worked today without you asking it to.","Think of a time you were sick and got better. What helped you heal?"]},
+ {id:"pokeach",cat:"body",he:"פּוֹקֵחַ עִוְרִים",tr:"Pokei'ach ivrim",en:"Who opens the eyes of the blind.",src:"Morning blessings",q:["What's the most beautiful thing your eyes saw this week?"]},
+ {id:"mitzadei",cat:"body",he:"הַמֵּכִין מִצְעֲדֵי גָבֶר",tr:"Hameichin mitz'adei gaver",en:"Who makes a person's steps firm.",src:"Morning blessings",q:["Where did your legs carry you today?","What walk or trip are you glad you were able to take?"]},
+ {id:"nishmat",cat:"body",he:"נִשְׁמַת כָּל חַי תְּבָרֵךְ אֶת שִׁמְךָ",tr:"Nishmat kol chai tevarech et shimcha",en:"The breath of every living thing will bless Your name.",src:"Shabbat morning prayer",q:["Take one slow breath. What does it feel like to simply breathe?"]},
+ {id:"marabu",cat:"world",he:"מָה רַבּוּ מַעֲשֶׂיךָ ה׳",tr:"Mah rabu ma'asecha Hashem",en:"How many are Your works, Hashem!",src:"Tehillim (Psalms) 104:24",q:["Look outside. What's one thing in the sky right now?","What animal makes you smile? What did Hashem get just right with it?"]},
+ {id:"bereishit",cat:"world",he:"עוֹשֶׂה מַעֲשֵׂה בְרֵאשִׁית",tr:"Oseh ma'aseh vereishit",en:"Who makes the work of creation.",src:"The blessing on seeing wonders of nature",q:["When did you last stop for a sunrise, a sunset or a storm?","What place in nature feels peaceful to you?"]},
+ {id:"haetz",cat:"world",he:"בּוֹרֵא פְּרִי הָעֵץ",tr:"Borei pri ha'etz",en:"Who creates the fruit of the tree.",src:"The blessing before eating fruit",q:["Name a fruit you love. What had to grow for you to eat it?"]},
+ {id:"geshem",cat:"world",he:"מַשִּׁיב הָרוּחַ וּמוֹרִיד הַגֶּשֶׁם",tr:"Mashiv haruach umorid hageshem",en:"Who makes the wind blow and the rain fall.",src:"The Amidah prayer, in winter",q:["Rain, a shower, a cold drink: which water did you enjoy today?","What's your favourite kind of weather, and when did you last get it?"]},
+ {id:"hakarat",cat:"people",he:"הַכָּרַת הַטּוֹב",tr:"Hakarat hatov",en:"Recognizing the good.",src:"The Jewish name for gratitude",q:["Who made your week a little easier? What did they do?","Who helps you that you rarely notice: a driver, a teacher, a cook?","Who could you thank today that you haven't yet?"]},
+ {id:"melamdai",cat:"people",he:"מִכָּל מְלַמְּדַי הִשְׂכַּלְתִּי",tr:"Mikol melamdai hiskalti",en:"From all my teachers I grew wise.",src:"Tehillim (Psalms) 119:99",q:["Who taught you something you still use?"]},
+ {id:"chaver",cat:"people",he:"קְנֵה לְךָ חָבֵר",tr:"Kneh lecha chaver",en:"Get yourself a friend.",src:"Pirkei Avot (Ethics of the Fathers) 1:6",q:["Think of a friend who stuck by you. What did that mean to you?","Which friend made you laugh recently?"]},
+ {id:"kabed",cat:"people",he:"כַּבֵּד אֶת אָבִיךָ וְאֶת אִמֶּךָ",tr:"Kabed et avicha ve'et imecha",en:"Honor your father and your mother.",src:"Shemot (Exodus) 20:12",q:["What's one thing someone who raised you gave you that you still carry?"]},
+ {id:"panim",cat:"people",he:"הֱוֵי מְקַבֵּל אֶת כָּל הָאָדָם בְּסֵבֶר פָּנִים יָפוֹת",tr:"Hevei mekabel et kol ha'adam b'sever panim yafot",en:"Greet every person with a pleasant face.",src:"Pirkei Avot (Ethics of the Fathers) 1:15",q:["Who greeted you warmly lately? How did it change your day?"]},
+ {id:"shehakol",cat:"small",he:"שֶׁהַכֹּל נִהְיֶה בִּדְבָרוֹ",tr:"Shehakol nihyeh bidvaro",en:"Everything came to be by His word.",src:"The blessing before water and many foods",q:["What's the last thing you ate or drank? Where did it come from?"]},
+ {id:"hazan",cat:"small",he:"הַזָּן אֶת הַכֹּל",tr:"Hazan et hakol",en:"Who feeds everyone.",src:"Birkat Hamazon, the blessing after a meal",q:["What meal did you really enjoy this week? Who made it?"]},
+ {id:"shehecheyanu",cat:"small",he:"שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה",tr:"Shehecheyanu vekiyemanu vehigi'anu lazman hazeh",en:"Who gave us life, kept us going and brought us to this moment.",src:"The blessing for new things and special times",q:["What's something new you got to enjoy lately?","What are you looking forward to this week?"]},
+ {id:"hatov",cat:"small",he:"הַטּוֹב וְהַמֵּטִיב",tr:"Hatov vehameitiv",en:"Who is good and does good.",src:"The blessing on hearing good news",q:["What good news did you hear lately, yours or someone else's?","Name one small thing that went right today."]},
+ {id:"nisim",cat:"small",he:"וְעַל נִסֶּיךָ שֶׁבְּכָל יוֹם עִמָּנוּ",tr:"Ve'al nisecha shebechol yom imanu",en:"And for Your miracles that are with us every day.",src:"Modim, the thanksgiving blessing in the daily prayer",q:["What ordinary thing today was actually a small miracle?","What do you use every day that works so well you forget it's there?"]},
+ {id:"goreret",cat:"mitzvot",he:"מִצְוָה גּוֹרֶרֶת מִצְוָה",tr:"Mitzvah goreret mitzvah",en:"One good deed leads to another.",src:"Pirkei Avot (Ethics of the Fathers) 4:2",q:["What mitzvah (good deed) did you get to do today? What could it lead to?"]},
+ {id:"chesed",cat:"mitzvot",he:"עוֹלָם חֶסֶד יִבָּנֶה",tr:"Olam chesed yibaneh",en:"The world is built on kindness.",src:"Tehillim (Psalms) 89:3",q:["When did someone do a kindness for you?","What's one act of chesed (kindness) you could do tomorrow?"]},
+ {id:"oneg",cat:"mitzvot",he:"וְקָרָאתָ לַשַּׁבָּת עֹנֶג",tr:"Vekarata laShabbat oneg",en:"Call Shabbat a delight.",src:"Yeshayahu (Isaiah) 58:13",q:["Think of your last Shabbat (Sabbath). What was the best moment?"]},
+ {id:"talmud",cat:"mitzvot",he:"תַּלְמוּד תּוֹרָה כְּנֶגֶד כֻּלָּם",tr:"Talmud Torah keneged kulam",en:"Learning Torah is equal to them all.",src:"Mishnah, Peah 1:1",q:["What idea from the Torah has stayed with you lately?"]},
+ {id:"yadcha",cat:"mitzvot",he:"פָּתֹחַ תִּפְתַּח אֶת יָדְךָ",tr:"Pato'ach tiftach et yadcha",en:"Open your hand wide.",src:"Devarim (Deuteronomy) 15:8",q:["Having something to give is a gift. Is there tzedakah (charity) you could give this week?"]},
+ {id:"gamzu",cat:"hard",he:"גַּם זוּ לְטוֹבָה",tr:"Gam zu l'tovah",en:"This too is for the good.",src:"Nachum Ish Gamzu, Talmud, Taanit 21a",q:["What's hard right now? Is there a small good hiding inside it?","When did a “no” turn out to be a gift?","What problem turned out better than you feared?"]},
+ {id:"karov",cat:"hard",he:"קָרוֹב ה׳ לְנִשְׁבְּרֵי לֵב",tr:"Karov Hashem l'nishberei lev",en:"Hashem is close to the brokenhearted.",src:"Tehillim (Psalms) 34:19",q:["Who showed up for you during a hard time?"]},
+ {id:"dimah",cat:"hard",he:"הַזֹּרְעִים בְּדִמְעָה בְּרִנָּה יִקְצֹרוּ",tr:"Hazor'im b'dim'ah b'rinah yiktzoru",en:"Those who plant in tears will harvest in joy.",src:"Tehillim (Psalms) 126:5",q:["What are you stronger at now because it was difficult?","Think of a past struggle. What did it grow in you?"]},
+ {id:"gesher",cat:"hard",he:"כָּל הָעוֹלָם כֻּלּוֹ גֶּשֶׁר צַר מְאֹד וְהָעִקָּר לֹא לְפַחֵד כְּלָל",tr:"Kol ha'olam kulo gesher tzar me'od, veha'ikar lo lefached klal",en:"The whole world is a very narrow bridge, and the main thing is not to be afraid.",src:"From the teachings of Rebbe Nachman of Breslov",q:["What are you getting through right now, one step at a time?"]},
+ {id:"ashir",cat:"portion",he:"אֵיזֶהוּ עָשִׁיר? הַשָּׂמֵחַ בְּחֶלְקוֹ",tr:"Eizehu ashir? Hasame'ach b'chelko",en:"Who is rich? One who is happy with what they have.",src:"Pirkei Avot (Ethics of the Fathers) 4:1",q:["What do you have enough of right now?","Name three things you have today that you once wished for."]},
+ {id:"kosi",cat:"portion",he:"כּוֹסִי רְוָיָה",tr:"Kosi r'vayah",en:"My cup overflows.",src:"Tehillim (Psalms) 23:5",q:["Where in your life do you have more than you need?"]},
+ {id:"dayenu",cat:"portion",he:"דַּיֵּנוּ",tr:"Dayenu",en:"It would have been enough for us.",src:"The Pesach (Passover) Haggadah",q:["Name one good thing from today that would have been enough all by itself."]},
+ {id:"mahtovu",cat:"portion",he:"מַה טֹּבוּ אֹהָלֶיךָ יַעֲקֹב",tr:"Mah tovu ohalecha Ya'akov",en:"How good are your tents, Jacob.",src:"Bamidbar (Numbers) 24:5",q:["What do you love about the place you call home?"]},
+ {id:"hodu",cat:"portion",he:"הוֹדוּ לַה׳ כִּי טוֹב כִּי לְעוֹלָם חַסְדּוֹ",tr:"Hodu laHashem ki tov, ki le'olam chasdo",en:"Give thanks to Hashem, for He is good; His kindness lasts forever.",src:"Tehillim (Psalms) 136:1",q:["What good thing has been in your life for as long as you can remember?"]},
+ {id:"tzelem",cat:"portion",he:"בְּצֶלֶם אֱלֹקִים",tr:"B'tzelem Elokim",en:"In the image of God.",src:"Bereishit (Genesis) 1:27",q:["What strength or talent did Hashem give you?"]}
+];
+const TB={};TEACH.forEach(t=>TB[t.id]=t);
 const GLOSS=[
-  ["Kosi r'vayah","כּוֹסִי רְוָיָה","\u201cMy cup overflows.\u201d Tehillim (Psalms) 23:5. Where this app gets its name."],
-  ["Kos","כּוֹס","A cup, like the kiddush cup used to bless Shabbat."],
-  ["Kiddush","קִדּוּשׁ","\u201cSanctification\u201d, the blessing over wine that begins Shabbat and holidays."],
-  ["Hashem","הַשֵּׁם","God. Literally \u201cthe Name\u201d."],
-  ["Brachah / Brachot","בְּרָכָה","A blessing / blessings."],
-  ["Mitzvah / Mitzvot","מִצְוָה","A commandment; a good deed."],
-  ["Modeh ani","מוֹדֶה אֲנִי","\u201cI thank You\u201d, the first words said on waking (Modah ani for women)."],
-  ["Chesed","חֶסֶד","Loving-kindness."],
-  ["Kavanah","כַּוָּנָה","Focus; meaning what you say in prayer."],
-  ["Tzedakah","צְדָקָה","Charity. Literally \u201cjustice\u201d."],
-  ["Tefillah / Daven","תְּפִלָּה","Prayer. \u201cDaven\u201d is Yiddish for \u201cto pray\u201d."],
-  ["Torah","תּוֹרָה","Teaching; the Five Books of Moses and Jewish learning."],
-  ["Shabbat","שַׁבָּת","The Sabbath, the day of rest from Friday night to Saturday night."],
-  ["Shul / Beit Knesset","בֵּית כְּנֶסֶת","Synagogue. \u201cShul\u201d is Yiddish."],
-  ["Shalom Aleichem","שָׁלוֹם עֲלֵיכֶם","\u201cPeace be with you\u201d, the song that welcomes Shabbat."],
-  ["Tehillim","תְּהִלִּים","The Book of Psalms."],
-  ["Chai","חַי","Life. Its letters add up to 18."],
-  ["Mazal tov","מַזָּל טוֹב","Congratulations."]
+ ["תּוֹדָה","Todah","Thank you."],
+ ["הַשֵּׁם","Hashem","God. Literally “the Name.”"],
+ ["בְּרָכָה","Brachah","A blessing. More than one: brachot."],
+ ["מִצְוָה","Mitzvah","A commandment; a good deed. More than one: mitzvot."],
+ ["הַכָּרַת הַטּוֹב","Hakarat hatov","Recognizing the good; gratitude."],
+ ["חֶסֶד","Chesed","Loving-kindness."],
+ ["צְדָקָה","Tzedakah","Charity. Literally “justice.”"],
+ ["נֵס","Nes","A miracle."],
+ ["שַׁבָּת","Shabbat","The Sabbath, the day of rest from Friday night to Saturday night."],
+ ["תּוֹרָה","Torah","“Teaching”: the Five Books of Moses and all Jewish learning."],
+ ["תְּהִלִּים","Tehillim","The Book of Psalms."],
+ ["פִּרְקֵי אָבוֹת","Pirkei Avot","“Ethics of the Fathers,” a book of the sages' short sayings."],
+ ["תַּלְמוּד","Talmud","The great collection of the sages' discussions of Jewish law and life."],
+ ["מוֹדִים","Modim","“We give thanks,” the thanksgiving blessing in the daily prayer."],
+ ["אָמֵן","Amen","“So be it.” Said after a blessing."],
+ ["חַי","Chai","Life. Its letters add up to 18."],
+ ["מַזָּל טוֹב","Mazal tov","Congratulations."],
+ ["מָגֵן דָּוִד","Magen David","“Shield of David,” the six-pointed star."],
+ ["סְבִיבוֹן","Sevivon","A dreidel, the spinning top of Chanukah. Its four letters stand for “a great miracle happened there.”"],
+ ["נִיצוֹץ","Nitzotz","A spark."]
 ];
-const P={
-  body:["Name one part of your body that worked today without you asking it to.","Take one slow breath. What does it feel like to simply breathe?","What did your hands help you do today?","Your eyes are reading this. What's the most beautiful thing they saw this week?","Think of a time you were sick and got better. What healed?","Your legs carried you somewhere today. Where?","What's a sound you heard today that you're glad you could hear?","Your heart hasn't stopped once today. What did it carry you through?"],
-  world:["Look outside. What's one thing in the sky right now?","What's your favourite kind of weather, and when did you last get it?","Name a fruit or vegetable you love. Someone had to plant it.","What animal makes you smile? What did Hashem get just right with it?","When did you last stop for a sunrise or sunset?","Rain, a shower, a cold drink: which water did you enjoy today?","What place in nature feels peaceful to you?","Pick a colour you saw today. Where was it?"],
-  people:["Who made your week a little easier? What did they do?","Who taught you something you still use?","Think of someone in your family. What's one thing you love about them?","Who could you thank today that you haven't yet?","Who made you laugh recently?","Who helps you that you rarely notice: a driver, a teacher, a cook?","Think of a friend who stuck by you. What did that mean to you?","Who davens (prays) for you, or would if you asked?"],
-  small:["What's the last thing you ate or drank? Where did it come from?","What's something in your room you'd miss if it disappeared?","Name one small thing that went right today.","What song, smell or taste made today better?","What do you use every day that works so well you forget it exists?","You slept in a bed last night. What else kept you safe and warm?","What made you smile in the last hour?","What are you looking forward to this week?"],
-  mitzvot:["What mitzvah (good deed) did you get to do today?","What's one act of chesed (kindness) you could do tomorrow?","When did someone do a mitzvah (good deed) for you?","Which mitzvah do you enjoy most, and why?","Think of your last Shabbat (Sabbath). What was the best moment?","Which brachah (blessing) did you say today with real kavanah (focus)?","Is there tzedakah (charity) you could give this week? Who would it help?","What idea from the Torah has stayed with you lately?"],
-  hard:["What's hard right now? Is there a small good hiding inside it?","Think of a past struggle. What did it teach you?","What problem turned out better than you feared?","Who showed up for you during a hard time?","What are you stronger at now because it was difficult?","Today wasn't perfect. What still went okay?","What are you getting through right now, one day at a time?","When did a \"no\" turn out to be a gift?"],
-  portion:["What's something you own that you're really glad to have?","Name three things you have today that you once wished for.","What talent or strength did Hashem give you?","What about your life would amaze you from ten years ago?","What do you have enough of right now?","What do you have that many people don't?","What are you grateful for about where you live?","If you could keep only one thing you love, what would it be?"]
-};
 const SAMPLES=[
-  {id:"x1",cat:"people",q:"Who made your week a little easier? What did they do?",text:"My sister drove me to the train when it was pouring. She didn't even complain.",ts:Date.now()-864e5},
-  {id:"x2",cat:"body",q:"Take one slow breath. What does it feel like to simply breathe?",text:"Cold air on the walk to shul (synagogue). I could feel every breath.",ts:Date.now()-1728e5},
-  {id:"x3",cat:"mitzvot",q:"Think of your last Shabbat (Sabbath). What was the best moment?",text:"Singing Shalom Aleichem (the song that welcomes Shabbat) with everyone around the table, all off-key.",ts:Date.now()-2592e5}
+ {id:"x1",cat:"people",t:"hakarat",q:"Who made your week a little easier? What did they do?",text:"My sister drove me to the train when it was pouring. She didn't even complain.",ts:Date.now()-864e5},
+ {id:"x2",cat:"body",t:"nishmat",q:"Take one slow breath. What does it feel like to simply breathe?",text:"Cold air on the walk this morning. I could feel every breath.",ts:Date.now()-1728e5},
+ {id:"x3",cat:"mitzvot",t:"oneg",q:"Think of your last Shabbat (Sabbath). What was the best moment?",text:"Singing with everyone around the table, all off-key.",ts:Date.now()-2592e5}
 ];
-const MILE={1:"Your first one. The cup is starting to fill!",18:"Chai (life)! 18 gratitudes.",36:"Double chai (life)! 36 gratitudes.",100:"100! Rabbi Meir taught to say 100 brachot (blessings) a day.",180:"180, ten times chai (life).",365:"365, a full year of days.",500:"500 gratitudes!",1000:"1,000. Kosi r'vayah: my cup overflows."};
+const MILE={1:"Your first thank-you!",18:"Chai (life)! 18 thank-yous.",36:"Double chai (life)! 36 thank-yous.",100:"100! Rabbi Meir taught to say 100 brachot (blessings) a day.",180:"180, ten times chai (life).",365:"365, a full year of days.",500:"500 thank-yous!",1000:"1,000 thank-yous. Mazal tov (congratulations)!"};
+const SHAPES={star:{name:"Magen David · Star of David",icon:'<path d="M10 1.8l7.2 12.4H2.8z M10 18.2L2.8 5.8h14.4z"/>'},dreidel:{name:"Sevivon · dreidel",icon:'<path d="M10 1.5v4M4.5 5.5h11v6.5L10 18.5 4.5 12z"/>'},gem:{name:"Nitzotz · spark",icon:'<path d="M5.5 3h9l4 5L10 18 1.5 8z M1.5 8h17"/>'}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tri=(he,tr,en,src)=>`<p class="he" lang="he" dir="rtl">${he}</p><p class="tr">${tr}</p><p class="en">${en}</p>${src?`<p class="src mono">${src}</p>`:""}`;
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
 const fmt=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LK="rimon.seeds.v1";
+const LK="rimon.seeds.v1",SK="todah.shape";
 const loadLocal=()=>{try{const a=JSON.parse(localStorage.getItem(LK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(seeds))}catch(e){}};
-let seeds=loadLocal(),col=null,view="tree",cur=null,deck=[],filt="all",undoFn=null,tt=0,S3=null;
-const FILL=RM?.7:1.6;
+let seeds=loadLocal(),col=null,view="tree",cur=null,deck=[],filt="all",undoFn=null,tt=0,S3=null,busy=false,shape="star";
+try{const s=localStorage.getItem(SK);if(SHAPES[s])shape=s}catch(e){}
 
-/* ---------- 3D kiddush cup ---------- */
-function make3D(host){
+/* ---------- 3D fidget object ---------- */
+function make3D(host,first){
   if(!window.THREE)return null;
   const T=THREE;let R;
-  try{R=new T.WebGLRenderer({antialias:true,alpha:true});}catch(e){return null}
+  try{R=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){return null}
   host.appendChild(R.domElement);
   R.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;
-  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.localClippingEnabled=true;
+  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   const lin=h=>new T.Color(h).convertSRGBToLinear();
   const scene=new T.Scene();
   const env=new T.Scene();
-  env.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.MeshBasicMaterial({color:lin("#3c3c3c"),side:T.BackSide})));
+  env.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.MeshBasicMaterial({color:lin("#4a4a4c"),side:T.BackSide})));
   const box=(w,h,x,y,z,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(k,k,k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
-  box(3,9,-7,4,5,6);box(2,9,7,4,4,4);box(12,2,0,10,0,3);box(14,2,0,-3,10,.6);
+  box(4,10,-8,4,5,7);box(3,10,8,4,3,4);box(12,3,0,10,2,4);box(16,2,0,-4,9,.8);box(6,6,0,2,-10,1.5);
   scene.environment=new T.PMREMGenerator(R).fromScene(env,.03).texture;
-  scene.add(new T.HemisphereLight(0xffffff,0x77706a,.4));
-  const sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(-3,8,4);sun.castShadow=true;
-  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:20});sun.shadow.bias=-.0005;scene.add(sun);
-  const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.12}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-  const radial=(c0,c1)=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)};
-  const blob=new T.Mesh(new T.PlaneGeometry(2.2,2.2),new T.MeshBasicMaterial({map:radial("rgba(0,0,0,.45)","rgba(0,0,0,0)"),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.003;scene.add(blob);
-  const cup=new T.Group();scene.add(cup);
-  const V=a=>a.map(p=>new T.Vector2(p[0],p[1]));
-  /* silver foot and stem */
-  const silver=new T.MeshPhysicalMaterial({color:lin("#d4d5da"),metalness:1,roughness:.16,clearcoat:.6,envMapIntensity:1.3});
-  const foot=new T.Mesh(new T.LatheGeometry(V([[0,0],[.6,0],[.62,.025],[.6,.05],[.45,.085],[.26,.135],[.14,.2],[.095,.32],[.085,.55],[.1,.66],[.15,.72],[.2,.77],[.17,.8],[0,.8]]),96),silver);
-  foot.castShadow=true;cup.add(foot);
-  const knob=new T.Mesh(new T.TorusGeometry(.105,.03,16,48),silver);knob.rotation.x=Math.PI/2;knob.position.y=.43;cup.add(knob);
-  const band=new T.Mesh(new T.TorusGeometry(.6,.012,12,96),silver);band.rotation.x=Math.PI/2;band.position.y=.025;cup.add(band);
-  /* glass bowl */
-  const IN=[[0,.865],[.22,.87],[.42,.91],[.54,1],[.6,1.12],[.628,1.4],[.648,1.7],[.665,1.95]];
-  const OUT=[[0,.8],[.25,.81],[.45,.86],[.57,.96],[.63,1.1],[.655,1.4],[.675,1.7],[.69,1.95]];
-  const glassM=new T.MeshPhysicalMaterial({color:lin("#eef3f6"),metalness:0,roughness:.03,transparent:true,opacity:.13,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.4,side:T.DoubleSide,depthWrite:false});
-  const bowl=new T.Mesh(new T.LatheGeometry(V(OUT.concat(IN.slice().reverse())),96),glassM);bowl.renderOrder=3;bowl.castShadow=true;cup.add(bowl);
-  const rimM=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.02,transparent:true,opacity:.6,clearcoat:1,envMapIntensity:3});
-  const rimT=new T.Mesh(new T.TorusGeometry(.678,.014,12,96),rimM);rimT.rotation.x=Math.PI/2;rimT.position.y=1.95;rimT.renderOrder=4;cup.add(rimT);
-  const rIn=y=>{if(y<=IN[0][1])return 0;for(let i=1;i<IN.length;i++)if(y<=IN[i][1]){const a=IN[i-1],b=IN[i],t=(y-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*t}return IN[IN.length-1][0]};
-  /* golden light inside */
-  const plane=new T.Plane(new T.Vector3(0,-1,0),0);
-  const liqM=new T.MeshPhysicalMaterial({color:lin("#d97800"),emissive:lin("#ff7000"),emissiveIntensity:.4,roughness:.15,clearcoat:1,transparent:true,opacity:.92,clippingPlanes:[plane]});
-  const LQ=IN.map(p=>[p[0]*.985,p[1]+.004]).filter(p=>p[1]<1.93);LQ.push([rIn(1.93)*.985,1.93],[0,1.93]);
-  const liq=new T.Mesh(new T.LatheGeometry(V(LQ),96),liqM);liq.renderOrder=1;cup.add(liq);
-  const surfM=new T.MeshPhysicalMaterial({color:lin("#ffbf2e"),emissive:lin("#ff9a00"),emissiveIntensity:.8,roughness:.08,clearcoat:1,transparent:true,opacity:.95});
-  const surf=new T.Mesh(new T.CircleGeometry(1,96),surfM);surf.rotation.x=-Math.PI/2;surf.renderOrder=2;cup.add(surf);
-  const glowL=new T.PointLight(0xffb43a,0,5,2);glowL.position.y=1.3;cup.add(glowL);
-  const halo=new T.Sprite(new T.SpriteMaterial({map:radial("rgba(255,196,77,.9)","rgba(255,196,77,0)"),transparent:true,depthWrite:false,opacity:0}));halo.position.y=1.4;halo.renderOrder=0;scene.add(halo);
-  /* burst */
-  const spark=radial("rgba(255,255,255,1)","rgba(255,255,255,0)");
-  const mkPts=(n,size,color)=>{const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(new Float32Array(n*3),3));
-    const m=new T.PointsMaterial({size,map:spark,color:lin(color),transparent:true,depthWrite:false,opacity:0});const p=new T.Points(g,m);p.renderOrder=5;p.frustumCulled=false;scene.add(p);return{p,g,m,n,v:new Float32Array(n*3)}};
-  const P1=mkPts(200,.13,"#ffb300"),P2=mkPts(50,.34,"#ffd060");
-  const ring=new T.Mesh(new T.RingGeometry(.92,1,96),new T.MeshBasicMaterial({color:lin("#ffc94d"),transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=1.95;scene.add(ring);
-  let bt=-1;
-  function burst(){bt=0;for(const S of[P1,P2]){const a=S.g.attributes.position;for(let i=0;i<S.n;i++){const th=Math.random()*6.283,r=Math.random()*.55;a.setXYZ(i,Math.cos(th)*r,1.9,Math.sin(th)*r);
-    const sp=1+Math.random()*2.3;S.v[i*3]=Math.cos(th)*sp;S.v[i*3+1]=3+Math.random()*4.5;S.v[i*3+2]=Math.sin(th)*sp}a.needsUpdate=true}}
-  const cam=new T.PerspectiveCamera(30,1,.1,60),tgt=new T.Vector3(0,1.05,0);
+  scene.add(new T.HemisphereLight(0xffffff,0x77787c,.45));
+  const sun=new T.DirectionalLight(0xffffff,1.7);sun.position.set(-2,9,4);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:20});sun.shadow.bias=-.0005;sun.shadow.radius=6;scene.add(sun);
+  const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  const CY=1.4,spin=new T.Group(),obj=new T.Group();spin.add(obj);scene.add(spin);
+  const blue=new T.MeshPhysicalMaterial({color:lin("#2253e4"),roughness:.2,metalness:.15,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.3});
+  const cast=m=>{m.castShadow=true;return m};
+  const rpoly=(P,pts,r)=>{const n=pts.length;for(let i=0;i<n;i++){const a=pts[(i+n-1)%n],b=pts[i],c=pts[(i+1)%n],la=Math.hypot(a[0]-b[0],a[1]-b[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const p=[b[0]+(a[0]-b[0])/la*r,b[1]+(a[1]-b[1])/la*r],q=[b[0]+(c[0]-b[0])/lc*r,b[1]+(c[1]-b[1])/lc*r];
+    i?P.lineTo(p[0],p[1]):P.moveTo(p[0],p[1]);P.quadraticCurveTo(b[0],b[1],q[0],q[1])}P.closePath();return P};
+  const G={};
+  /* Magen David: two rounded triangle frames, one set slightly in front of the other */
+  {const tp=(r,rot)=>[0,1,2].map(k=>[Math.cos(rot+k*2.0944)*r,Math.sin(rot+k*2.0944)*r]);
+   const fr=rot=>{const s=rpoly(new T.Shape(),tp(1.08,rot),.1);s.holes.push(rpoly(new T.Path(),tp(.66,rot),.05));
+     const g=new T.ExtrudeGeometry(s,{depth:.26,bevelEnabled:true,bevelThickness:.06,bevelSize:.05,bevelSegments:6,curveSegments:10});g.translate(0,0,-.13);return g};
+   const g=new T.Group(),a=cast(new T.Mesh(fr(Math.PI/2),blue)),b=cast(new T.Mesh(fr(-Math.PI/2),blue));a.position.z=.06;b.position.z=-.06;g.add(a,b);G.star=g}
+  /* Sevivon */
+  const letters=[];
+  {const g=new T.Group(),sq=rpoly(new T.Shape(),[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]],.07);
+   const bg=new T.ExtrudeGeometry(sq,{depth:.85,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:5,curveSegments:8});bg.rotateX(-Math.PI/2);bg.translate(0,-.2,0);g.add(cast(new T.Mesh(bg,blue)));
+   const cg=new T.ConeGeometry(.55*Math.SQRT2,.78,4,1).toNonIndexed();cg.rotateY(Math.PI/4);cg.rotateX(Math.PI);cg.translate(0,-.25-.39,0);cg.computeVertexNormals();g.add(cast(new T.Mesh(cg,blue)));
+   const h=cast(new T.Mesh(new T.CylinderGeometry(.09,.09,.5,24),blue));h.position.y=.95;g.add(h);
+   const c=new T.Mesh(new T.SphereGeometry(.09,24,12),blue);c.position.y=1.2;g.add(c);
+   ["נ","ג","ה","ש"].forEach((ch,i)=>{const cv=document.createElement("canvas");cv.width=cv.height=256;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;letters.push({cv,tx,ch});
+     const m=new T.Mesh(new T.PlaneGeometry(.66,.66),new T.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));const a=i*Math.PI/2;m.position.set(Math.sin(a)*.556,.225,Math.cos(a)*.556);m.rotation.y=a;g.add(m)});
+   g.scale.setScalar(.84);g.position.y=-.1;g.rotation.z=.2;G.dreidel=g}
+  const paint=()=>letters.forEach(l=>{const x=l.cv.getContext("2d");x.clearRect(0,0,256,256);x.fillStyle="#fff";x.font='600 170px "Noto Sans Hebrew",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillText(l.ch,128,138);l.tx.needsUpdate=true});
+  paint();document.fonts&&document.fonts.ready&&document.fonts.ready.then(paint);
+  /* Nitzotz: a faceted gem */
+  {const gg=new T.LatheGeometry([[0,-1.05],[.86,.2],[.56,.58],[0,.58]].map(p=>new T.Vector2(p[0],p[1])),8).toNonIndexed();gg.computeVertexNormals();gg.translate(0,.2,0);G.gem=cast(new T.Mesh(gg,blue))}
+  let curS=SHAPES[first]?first:"star";
+  for(const k in G){G[k].visible=k===curS;obj.add(G[k])}
+  /* shards and ring for the poof */
+  const N=70,shM=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.2,metalness:.1,clearcoat:1,envMapIntensity:1.3,flatShading:true});
+  const sh=new T.InstancedMesh(new T.TetrahedronGeometry(.11),shM,N);sh.visible=false;sh.frustumCulled=false;scene.add(sh);
+  const pal=[lin("#2253e4"),lin("#2253e4"),lin("#7ea2ff"),lin("#ffffff")],sp=[];
+  for(let i=0;i<N;i++){sh.setColorAt(i,pal[i%4]);sp.push({p:new T.Vector3(),v:new T.Vector3(),r:new T.Euler(),w:new T.Vector3(),s:1})}
+  sh.instanceColor.needsUpdate=true;
+  const ring=new T.Mesh(new T.RingGeometry(.93,1,96),new T.MeshBasicMaterial({color:lin("#4f7bff"),transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));ring.position.y=CY;scene.add(ring);
+  const dm=new T.Object3D();let shT=-1;
+  function spawn(){shT=0;sh.visible=true;sp.forEach(o=>{const th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1),d=new T.Vector3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));
+    o.p.copy(d).multiplyScalar(.2+Math.random()*.5).add(spin.position);o.v.copy(d).multiplyScalar(2.2+Math.random()*3.6);o.v.y+=1.4;o.w.set(Math.random()*12-6,Math.random()*12-6,Math.random()*12-6);o.s=.5+Math.random()*1.1})}
+  const cam=new T.PerspectiveCamera(30,1,.1,60),tgt=new T.Vector3(0,1.2,0);
   function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;
-    const v=cam.fov*Math.PI/360,hz=Math.atan(Math.tan(v)*cam.aspect),d=Math.max(1.25/Math.tan(hz),1.35/Math.tan(v));
-    cam.position.set(0,Math.sin(.42)*d+tgt.y,Math.cos(.42)*d);cam.lookAt(tgt);cam.updateProjectionMatrix()}
+    const v=cam.fov*Math.PI/360,hz=Math.atan(Math.tan(v)*cam.aspect),d=Math.max(1.5/Math.tan(hz),1.72/Math.tan(v));
+    cam.position.set(0,Math.sin(.2)*d+tgt.y,Math.cos(.2)*d);cam.lookAt(tgt);cam.updateProjectionMatrix();ring.lookAt(cam.position)}
   const ro=new ResizeObserver(size);ro.observe(host);
-  let lvl=0,last=performance.now(),tm=0;
+  let ang=-.45,vel=.6,dir=1,tilt=0,tv=0,mode="idle",mt=0,s=1,sv=0,next=null,tm=0,last=performance.now();
+  let down=false,drag=false,px=0,py=0,moved=0,lt=0;
   function frame(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;
-    const bob=RM?0:Math.sin(tm*1.3)*.025,sh=lvl>.6&&!RM?Math.sin(tm*70)*.008*(lvl-.6)/.4:0;
-    cup.position.set(sh,bob,0);
-    const h=.87+lvl*(1.93-.87);
-    plane.constant=h+bob;liq.visible=surf.visible=lvl>.003;
-    surf.position.y=h;const r=rIn(h)*.985;surf.scale.set(r,r,1);
-    const wob=Math.sin(tm*9)*.03*lvl;surf.rotation.x=-Math.PI/2+wob;surf.rotation.y=Math.cos(tm*7)*.02*lvl;
-    liqM.emissiveIntensity=.3+lvl*.45;surfM.emissiveIntensity=.5+lvl*.6;glowL.intensity=lvl*3;
-    halo.material.opacity=lvl*.55;halo.scale.setScalar(1.6+lvl*2.2);halo.position.y=1.4+bob;
-    if(bt>=0){bt+=dt;const k=bt/1.6;
-      for(const S of[P1,P2]){const a=S.g.attributes.position;for(let i=0;i<S.n;i++){S.v[i*3+1]-=7*dt;S.v[i*3]*=.985;S.v[i*3+2]*=.985;a.setXYZ(i,a.getX(i)+S.v[i*3]*dt,a.getY(i)+S.v[i*3+1]*dt,a.getZ(i)+S.v[i*3+2]*dt)}a.needsUpdate=true;S.m.opacity=Math.max(0,1-k*k)}
-      const rk=Math.min(1,bt/.7);ring.scale.setScalar(.7+rk*2.6);ring.material.opacity=(1-rk)*.7;
-      if(k>=1){bt=-1;P1.m.opacity=P2.m.opacity=0;ring.material.opacity=0}}
+    if(!drag){vel+=((RM?0:.55*dir)-vel)*(1-Math.exp(-dt*.85));ang+=vel*dt;tv+=(-60*tilt-9*tv)*dt;tilt+=tv*dt}
+    spin.rotation.set(tilt,ang,0);spin.position.y=CY+(RM?0:Math.sin(tm*1.4)*.04);
+    if(mode==="pop"){mt+=dt;if(mt<.08)s=1-.2*(mt/.08);else if(mt<.17)s=.8+.6*((mt-.08)/.09);else{mode="gone";obj.visible=false;spawn()}}
+    else if(mode==="in"){sv+=(170*(1-s)-13*sv)*dt;s+=sv*dt;if(Math.abs(1-s)<.002&&Math.abs(sv)<.02){s=1;mode="idle"}}
+    else if(mode==="out"){s-=dt*9;if(s<=.05){s=.05;sv=0;G[curS].visible=false;curS=next;G[curS].visible=true;mode="in"}}
+    obj.scale.setScalar(Math.max(.001,s));
+    if(shT>=0){shT+=dt;const k=Math.min(1,shT/1.05);
+      sp.forEach((o,i)=>{o.v.y-=7.5*dt;o.p.addScaledVector(o.v,dt);o.r.x+=o.w.x*dt;o.r.y+=o.w.y*dt;o.r.z+=o.w.z*dt;dm.position.copy(o.p);dm.rotation.copy(o.r);dm.scale.setScalar(Math.max(.001,o.s*(1-k*k)));dm.updateMatrix();sh.setMatrixAt(i,dm.matrix)});
+      sh.instanceMatrix.needsUpdate=true;
+      const rk=Math.min(1,shT/.55);ring.scale.setScalar(.6+rk*2.2);ring.material.opacity=(1-rk)*.6;
+      if(k>=1){shT=-1;sh.visible=false;ring.material.opacity=0}}
     if(!host.closest("[hidden]"))R.render(scene,cam);
     requestAnimationFrame(frame);
   }
+  host.addEventListener("pointerdown",e=>{down=true;drag=false;moved=0;px=e.clientX;py=e.clientY;lt=performance.now();try{host.setPointerCapture(e.pointerId)}catch(x){}});
+  host.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>8&&!drag){drag=true;host.style.cursor="grabbing"}
+    if(drag){const n=performance.now(),v=dx*.013/Math.max(.008,(n-lt)/1000);lt=n;ang+=dx*.013;tilt=Math.max(-.7,Math.min(.7,tilt+dy*.006));tv=0;vel=Math.max(-45,Math.min(45,vel*.4+v*.6));if(Math.abs(dx)>1)dir=Math.sign(dx)}});
+  const up=()=>{if(!down)return;down=false;host.style.cursor="";if(!drag)host.dispatchEvent(new CustomEvent("tap"));else if(performance.now()-lt>120)vel=0;drag=false};
+  host.addEventListener("pointerup",up);host.addEventListener("pointercancel",()=>{down=false;drag=false;host.style.cursor=""});
   size();requestAnimationFrame(frame);
-  return{level(l){lvl=l},burst(){lvl=0;if(!RM)burst()}};
+  return{
+    pop(){if(RM){obj.visible=false;mode="gone";return}mode="pop";mt=0},
+    reform(){if(mode!=="gone"&&mode!=="pop")return;obj.visible=true;s=.05;sv=0;mode="in";vel=dir*(RM?0:13)},
+    setShape(n){if(n===curS||!G[n])return;next=n;if(mode==="gone"){G[curS].visible=false;curS=n;G[n].visible=true}else mode="out"}
+  };
 }
 function fallback(host){
   const d=document.createElement("div");d.className="fallback";
-  d.innerHTML=`<svg viewBox="0 0 200 300" aria-hidden="true"><defs><clipPath id="fbc"><path d="M30 20h140c0 70-20 105-70 110C50 125 30 90 30 20Z"/></clipPath></defs><rect id="fbl" x="0" y="130" width="200" height="0" fill="#f2b22a" clip-path="url(#fbc)"/><path d="M30 20h140c0 70-20 105-70 110C50 125 30 90 30 20Z" fill="rgba(255,255,255,.35)" stroke="#9aa0a6" stroke-width="3"/><path d="M100 130v120M50 285h100l-20-30H70Z" fill="#c9cacf" stroke="#9aa0a6" stroke-width="3"/></svg>`;
-  host.appendChild(d);const r=d.querySelector("#fbl");
-  return{level(l){const h=110*l;r.setAttribute("y",130-h);r.setAttribute("height",h)},burst(){}};
+  d.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.8l7.2 12.4H2.8z M10 18.2L2.8 5.8h14.4z"/></svg>';
+  host.appendChild(d);host.addEventListener("click",()=>host.dispatchEvent(new CustomEvent("tap")));
+  return{pop(){d.classList.add("gone")},reform(){d.classList.remove("gone")},setShape(){}};
 }
-
-/* ---------- hold to fill ---------- */
-let lvl=0,holding=false,auto=false,ticks=0,lastT=performance.now();
-const HINTS=["Press and hold the cup","Keep holding…","Almost full…","Overflowing!"];
-function holdLoop(now){
-  const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
-  if($("sheet").hidden){
-    if(holding||auto)lvl=Math.min(1,lvl+dt/(auto?.7:FILL));else lvl=Math.max(0,lvl-dt*1.3);
-    const step=Math.floor(lvl*4);if((holding||auto)&&step>ticks){ticks=step;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
-    if(!holding&&!auto)ticks=Math.floor(lvl*4);
-    const hi=$("hint");
-    if(holding||auto){hi.textContent=lvl>.75?HINTS[2]:HINTS[1];hi.classList.add("on")}else if(lvl===0){hi.textContent=HINTS[0];hi.classList.remove("on")}
-    if(lvl>=1)overflow();
-    S3&&S3.level(lvl);
-  }
-  requestAnimationFrame(holdLoop);
-}
-function overflow(){
-  holding=auto=false;lvl=0;ticks=0;S3&&S3.burst();S3&&S3.level(0);
-  $("hint").textContent=HINTS[3];
-  const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
-  try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
-  cur=null;setTimeout(()=>openSheet(),RM?0:520);
-}
-const st=$("stage");
-st.addEventListener("pointerdown",e=>{if(!$("sheet").hidden)return;holding=true;try{st.setPointerCapture(e.pointerId)}catch(x){}});
-["pointerup","pointercancel","lostpointercapture"].forEach(ev=>st.addEventListener(ev,()=>{holding=false}));
-st.addEventListener("contextmenu",e=>e.preventDefault());
-st.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();holding=true}});
-st.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")holding=false});
 
 /* ---------- app ---------- */
 function draw(){
-  if(!deck.length){for(const k in P)P[k].forEach(q=>deck.push({cat:k,q}));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  if(!deck.length){TEACH.forEach(t=>t.q.forEach(q=>deck.push({t:t.id,cat:t.cat,q})));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
   return deck.pop();
-}
-function greet(){
-  const h=new Date().getHours();
-  const g=h<12?["מוֹדֶה אֲנִי","Modeh ani","“I thank You,” for another morning."]:h<18?["טוֹב לְהֹדוֹת לַה׳","Tov l'hodot laHashem","“It is good to give thanks to Hashem.” Tehillim (Psalms) 92"]:["כּוֹסִי רְוָיָה","Kosi r'vayah","“My cup overflows.” What was good today?"];
-  $("greet").innerHTML=`<span lang="he">${g[0]}</span> <i>· ${g[1]}</i><br>${g[2]}`;
 }
 function streak(by){let n=0;const d=new Date();if(!by[dayKey(d)])d.setDate(d.getDate()-1);while(by[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function render(){
-  const n=seeds.length,tk=dayKey(Date.now());
-  const by={};seeds.forEach(s=>{const k=dayKey(s.ts);by[k]=(by[k]||0)+1});
+  const n=seeds.length,tk=dayKey(Date.now()),by={};
+  seeds.forEach(s=>{const k=dayKey(s.ts);by[k]=(by[k]||0)+1});
   const td=by[tk]||0,sk=streak(by);
   $("cnt").textContent=td+" today";
   $("cnt2").textContent=n+" all time"+(sk>1?" · "+sk+"-day streak":"");
   let w="";for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const c=by[dayKey(d)]||0;
-    w+=`<div class="day${c?" on":""}${i===0?" now":""}" title="${c} gratitude${c===1?"":"s"}"><span>${d.getDate()}</span><small>${i===0?"Today":d.toLocaleDateString("en",{weekday:"short"})}</small></div>`}
+    w+=`<div class="day${c?" on":""}${i===0?" now":""}" title="${c} thank-you${c===1?"":"s"}"><span>${d.getDate()}</span><small>${i===0?"Today":d.toLocaleDateString("en",{weekday:"short"})}</small></div>`}
   $("week").innerHTML=w;
   const typed=seeds.filter(s=>s.text);
   $("nb").textContent=typed.length?" "+typed.length:"";
   $("stats").innerHTML=[[td,"Today"],[n,"All time"],[typed.length,"Written"],[sk,"Day streak"]].map(a=>`<div><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   const counts={};typed.forEach(s=>counts[s.cat]=(counts[s.cat]||0)+1);
-  $("chips").innerHTML=`<button class="chip" data-f="all" aria-pressed="${filt==="all"}">All</button>`+Object.keys(CATS).filter(k=>counts[k]||filt===k).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}" style="--c:${CATS[k].c}"><span class="dot"></span>${CATS[k].en} ${counts[k]||0}</button>`).join("");
+  $("chips").innerHTML=`<button class="chip" data-f="all" aria-pressed="${filt==="all"}">All</button>`+Object.keys(CATS).filter(k=>counts[k]||filt===k).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${CATS[k]} ${counts[k]||0}</button>`).join("");
   const q=$("q").value.trim().toLowerCase(),sample=!typed.length;
   const list=(sample?SAMPLES:typed).filter(s=>(filt==="all"||s.cat===filt)&&(!q||(s.text+" "+s.q).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
   $("samplenote").hidden=!sample;
-  $("notes").innerHTML=list.length?list.map(s=>{const c=CATS[s.cat]||CATS.small;return `<article class="note${sample?" sample":""}"><div class="nh mono" style="--c:${c.c}"><span class="dot"></span>${c.en}<span lang="he">${c.he}</span></div><p class="ntr">${c.tr} · ${c.mean.split(":")[0]}</p><p class="nq">${esc(s.q)}</p><p class="nt">${esc(s.text)}</p><div class="nf mono"><time>${fmt(s.ts)}</time>${sample?"":(s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:"")+`<button data-del="${esc(s.id)}">Delete</button>`}</div></article>`}).join(""):`<p class="empty">Nothing matches yet.</p>`;
+  $("notes").innerHTML=list.length?list.map(s=>{const t=TB[s.t];return `<article class="note${sample?" sample":""}"><div class="nh mono"><span>${CATS[s.cat]||"Gratitude"}</span><time>${fmt(s.ts)}</time></div><p class="nt">${esc(s.text)}</p><p class="nq">${esc(s.q)}</p>${t?`<div class="tri">${tri(t.he,t.tr,"“"+t.en+"”")}</div>`:""}<div class="nf mono">${sample?"":(s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:"")+`<button data-del="${esc(s.id)}">Delete</button>`}</div></article>`}).join(""):`<p class="empty">Nothing matches yet.</p>`;
 }
 function show(v){
   view=v;["tree","board","words"].forEach(k=>$("v-"+k).hidden=k!==v);
@@ -389,24 +382,40 @@ function show(v){
   if(location.hash!==want)try{history.replaceState(null,"",want||location.pathname+location.search)}catch(e){}
 }
 function fill(){
-  const c=CATS[cur.cat];
-  $("pdot").style.setProperty("--c",c.c);$("pc").textContent=c.en;$("phe").textContent=c.he;$("ptr").textContent=c.tr;$("pmean").textContent=c.mean;$("pq").textContent=cur.q;
-  $("teach").innerHTML=`<p lang="he" dir="rtl">${c.th}</p><p><i>${c.tt}</i></p><p>“${c.te}”</p><small class="mono">${c.ts}</small>`;
+  const t=TB[cur.t];
+  $("pc").textContent=CATS[cur.cat];$("pq").textContent=cur.q;
+  $("ptri").innerHTML=tri(t.he,t.tr,"“"+t.en+"”",t.src);
 }
 function openSheet(keep){cur=keep&&cur?cur:draw();fill();$("sheet").hidden=false;$("keep").focus({preventScroll:true})}
-function closeSheet(){$("sheet").hidden=true;$("txt").value="";holding=false}
+function closeSheet(){$("sheet").hidden=true;$("txt").value="";busy=false;S3&&S3.reform()}
 function toast(m,undo){
   $("tmsg").textContent=m;undoFn=undo||null;$("tundo").hidden=!undo;$("toast").classList.add("on");
   clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2600);
 }
 function put(s){seeds.push(s);if(col)col.doc(s.id).set(s).catch(()=>{saveLocal();toast("Saved on this device only")});else saveLocal()}
 function drop(id){seeds=seeds.filter(s=>s.id!==id);if(col)col.doc(id).delete().catch(()=>{});else saveLocal()}
-$("plus").addEventListener("click",()=>{if(!$("sheet").hidden)return;if(view!=="tree"){show("tree");render()}auto=true});
+function tap(){
+  if(busy||!$("sheet").hidden)return;busy=true;
+  S3&&S3.pop();
+  const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
+  try{navigator.vibrate&&navigator.vibrate([12,30,18])}catch(e){}
+  cur=null;setTimeout(()=>openSheet(),RM?0:460);
+}
+function setShapeBtn(){$("shape").innerHTML=`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${SHAPES[shape].icon}</svg>`}
+const st=$("stage");
+st.addEventListener("tap",tap);
+st.addEventListener("contextmenu",e=>e.preventDefault());
+st.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();tap()}});
+$("shape").addEventListener("click",()=>{
+  const ks=Object.keys(SHAPES);shape=ks[(ks.indexOf(shape)+1)%ks.length];
+  try{localStorage.setItem(SK,shape)}catch(e){}
+  setShapeBtn();S3&&S3.setShape(shape);if(view!=="tree"){show("tree");render()}toast(SHAPES[shape].name);
+});
 $("keep").addEventListener("click",()=>{
   const text=$("txt").value.trim();
-  const s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),cat:cur.cat,q:cur.q,text,ts:Date.now()};
+  const s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),cat:cur.cat,t:cur.t,q:cur.q,text,ts:Date.now()};
   put(s);closeSheet();cur=null;render();
-  const n=seeds.length;toast(MILE[n]||("Gratitude "+n+(text?", pinned to your board":" · todah!")));
+  toast(MILE[seeds.length]||(text?"Pinned to your board":"Todah · thank you"));
 });
 $("other").addEventListener("click",()=>{cur=draw();fill()});
 $("close").addEventListener("click",closeSheet);
@@ -425,15 +434,14 @@ $("tundo").addEventListener("click",()=>{if(undoFn){undoFn();undoFn=null}$("toas
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);show(h==="board"||h==="words"?h:"tree");render()});
 
 function start(data){
-  greet();
-  $("glist").innerHTML=GLOSS.map(g=>`<div><b>${g[0]}</b><span lang="he">${g[1]}</span><p>${g[2]}</p></div>`).join("")+Object.values(CATS).filter(c=>c.tr!=="Mitzvot").map(c=>`<div><b>${c.tr}</b><span lang="he">${c.he}</span><p>${c.mean}</p></div>`).join("");
+  setShapeBtn();
+  $("glist").innerHTML=GLOSS.map(g=>`<div class="tri">${tri(g[0],g[1],g[2])}</div>`).join("");
   const h=location.hash.slice(1);
   show(data.view||(h==="board"||h==="words"?h:"tree"));
-  try{S3=make3D(st)}catch(e){S3=null}
+  try{S3=make3D(st,shape)}catch(e){S3=null}
   if(!S3)S3=fallback(st);
   render();
-  requestAnimationFrame(holdLoop);
-  if(data.cur&&data.open){cur=data.cur;openSheet(true);$("txt").value=data.draft||""}
+  if(data.cur&&data.open&&TB[data.cur.t]){cur=data.cur;busy=true;S3.pop();openSheet(true);$("txt").value=data.draft||""}
   window.claude?.hot?.snapshot?.(()=>({view,cur,open:!$("sheet").hidden,draft:$("txt").value}));
   connect();
 }
@@ -454,11 +462,11 @@ async function connect(){
       }
       if(!migrated&&!arr.length)return;
       col=cc;seeds=arr.sort((a,b)=>a.ts-b.ts);render();
-      $("where").textContent="Your gratitudes are saved to your Claude account, so they follow you to any device.";
+      $("where").textContent="Your notes are saved to your Claude account, so they follow you to any device.";
     },()=>{});
   }catch(e){}
 }
-$("where").textContent="Your gratitudes are saved in this browser on this device.";
+$("where").textContent="Your notes are saved in this browser on this device.";
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

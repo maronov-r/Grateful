@@ -1,24 +1,24 @@
-# Kosi: my cup overflows
+# Todah: a gratitude fidget
 
-A small web app for practicing gratitude (hakarat hatov) built around Jewish values. The name comes
-from Tehillim (Psalms) 23:5, *kosi r'vayah*, "my cup overflows."
+A small web app for practicing gratitude (hakarat hatov) built around Jewish values.
+*Todah* (תּוֹדָה) means "thank you."
 
-- **Press and hold the cup.** A 3D glass kiddush cup on a silver stem fills with golden light and
-  trembles as it gets full. Let go early and it drains back.
-- **Hold until it overflows** and it bursts into golden sparks, revealing a gratitude prompt on a
-  frosted-glass card.
-- Prompts come from seven categories, each tied to a brachah or teaching:
-  Asher Yatzar (your body), Ma'aseh Bereishit (creation), Hakarat HaTov (people),
-  Shehakol (small things), Mitzvot, Gam Zu L'Tovah (hard days), Sameach B'Chelko (what you have).
-- Every Hebrew word comes with transliteration and an English translation, and the **Words** tab is a glossary.
-- Typing is optional. Anything you write goes to the **Board**, where you can search, filter by category,
+- **Tap the 3D object** and it bursts into shards, revealing a card. Flick it to spin it and drag to
+  tilt it, like a fidget toy.
+- **Three shapes**, switched with the button at the top right: a Star of David (Magen David), a
+  dreidel (sevivon) and a gem (nitzotz, a spark).
+- **Each card is one matched set:** a Jewish teaching and a gratitude question drawn from that
+  teaching. There are 34 teachings and about 50 questions across seven themes: your body, creation,
+  people, small things, good deeds, hard days and what you have.
+- **Hebrew is always blue**, followed by how to say it and then what it means. The **Words** tab is
+  a glossary in the same pattern.
+- Typing is optional. Anything you write goes to the **Board**, where you can search, filter,
   delete (with undo) and copy a thank-you message for the people you wrote about.
 - Today's count, an all-time total, a streak and a row of the last seven days show your rhythm.
-- Milestones at 18 (chai), 36, 100 (Rabbi Meir's 100 brachot a day), 180, 365, 500 and 1,000.
 
 ## Run it
 
-One static page with no build step (Three.js loads from cdnjs; without WebGL a flat cup is shown).
+One static page with no build step (Three.js loads from cdnjs; without WebGL a flat star is shown).
 Open `index.html` in a browser, or host the folder anywhere static, such as GitHub Pages. On a phone,
 use "Add to Home Screen".
 
