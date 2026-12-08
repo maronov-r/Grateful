@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Todah Gratitude</title>
-<meta name="claude:search" content="A sleek gratitude app built on Jewish values. Tap a glossy 3D Star of David, dreidel or gem and it bursts into shards, revealing a card with one Jewish teaching and a gratitude question drawn from it; flick the object to spin it like a fidget toy. Hebrew is shown in blue with transliteration and English under it, written answers go to a board, and a seven-day row tracks your streak. Minimal grey interface with frosted glass cards, like a modern habit tracker or gratitude journal.">
+<meta name="claude:search" content="A sleek gratitude app built on Jewish values. Tap a glossy 3D Star of David, dreidel or gem and it bursts into shards, revealing a card with one Jewish teaching and a gratitude question drawn from it; flick the object to spin it like a fidget toy. Hebrew is shown in blue with transliteration and English under it, written answers go to a board, a weekly recap counts down to Shabbat with candle-lighting and Havdalah times for your city, and a seven-day row tracks your streak. Minimal grey interface with frosted glass cards, like a modern habit tracker or gratitude journal.">
 <meta name="theme-color" content="#e6e6e6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -98,13 +98,26 @@ main{flex:1;display:flex;flex-direction:column}
 .nf button:hover{color:var(--ink);background:var(--bg)}
 .small{font-size:14px;color:var(--mut)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:48px 20px;max-width:22em;margin:0 auto}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px}
-.legend .he{font-size:15px}
-.legend b{font-weight:600}
-.legend span:last-child{color:var(--mut)}
-.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.gl .tri{background:var(--card);border-radius:20px;padding:14px 16px}
-.gl .tri .he{font-size:22px}
+.whead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.wnav{display:flex;gap:8px}
+.wnav button{box-shadow:none;color:var(--ink)}
+.wnav button:disabled{opacity:.35;cursor:default}
+.wnav svg{width:16px;height:16px}
+.shab{background:var(--card);border-radius:28px;padding:22px 22px 18px;max-width:640px}
+.shab[hidden]{display:none}
+.shab .row1{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.shab .lab{font-size:12px;color:var(--mut)}
+.shab .he{font-size:22px}
+.shab .big{font-size:clamp(44px,13vw,64px);font-weight:800;letter-spacing:-.045em;line-height:1.05;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.shab dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:16px;border-top:1px solid var(--bg);padding-top:14px}
+.shab dt small{color:var(--mut);font-size:14px}
+.shab dd{margin:0;font-weight:600;white-space:nowrap;text-align:right}
+.shab .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:14px}
+.shab select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-radius:999px;min-height:40px;padding:0 16px;max-width:100%}
+.shab .foot small{font-size:11px;color:var(--mut)}
+.stats b.txt{font-size:19px;letter-spacing:-.02em;line-height:1.35;padding:.3em 0 .12em}
+.carry{background:var(--card);border-radius:24px;padding:18px;max-width:640px}
+.carry .lab{font-size:11px;color:var(--mut);margin-bottom:8px}
 .sheet{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom));z-index:5}
 .sheet[hidden]{display:none}
 .card{position:relative;width:min(520px,100%);border-radius:32px;padding:30px 26px 22px;max-height:calc(100% - 24px);overflow:auto;animation:up .45s cubic-bezier(.2,.9,.3,1.15)}
@@ -133,7 +146,7 @@ textarea:focus{outline:2px solid var(--ink)}
 <body>
 <header class="top">
   <span class="sp"></span>
-  <nav class="tabs mono" aria-label="Views"><button data-v="tree" aria-pressed="true">Today</button><button data-v="board" aria-pressed="false">Board<span id="nb"></span></button><button data-v="words" aria-pressed="false">Words</button></nav>
+  <nav class="tabs mono" aria-label="Views"><button data-v="tree" aria-pressed="true">Today</button><button data-v="week" aria-pressed="false">Week</button><button data-v="board" aria-pressed="false">Board<span id="nb"></span></button></nav>
   <button class="rbtn glass" id="shape" aria-label="Change the shape"></button>
 </header>
 <main>
@@ -152,9 +165,18 @@ textarea:focus{outline:2px solid var(--ink)}
     <div class="notes" id="notes"></div>
     <p class="small" id="where"></p>
   </section>
-  <section id="v-words" class="view page" hidden>
-    <div><h2>Words</h2><p class="legend"><span class="he" lang="he">עִבְרִית</span><b>How to say it</b><span>What it means</span></p></div>
-    <div class="gl" id="glist"></div>
+  <section id="v-week" class="view page" hidden>
+    <div class="whead"><div><h2>Week</h2><p class="sub mono" id="wrange"></p></div>
+      <div class="wnav"><button class="rbtn glass" id="wprev" aria-label="Previous week"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button><button class="rbtn glass" id="wnext" aria-label="Next week"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
+    <div class="shab" id="shab">
+      <div class="row1"><span class="lab mono" id="slab">Shabbat begins in</span><span class="he" lang="he" id="she">שַׁבָּת</span></div>
+      <p class="big" id="sbig">–</p>
+      <dl><dt>Candle lighting</dt><dd id="scl">–</dd><dt>Havdalah <small>· Shabbat ends</small></dt><dd id="shv">–</dd></dl>
+      <div class="foot"><select id="city" aria-label="City for Shabbat times"></select><small class="mono">Estimated from sunset</small></div>
+    </div>
+    <div class="stats mono" id="wstats"></div>
+    <div class="carry" id="carry"></div>
+    <div class="notes" id="wnotes"></div>
   </section>
 </main>
 <div id="sheet" class="sheet" hidden>
@@ -209,28 +231,11 @@ const TEACH=[
  {id:"tzelem",cat:"portion",he:"בְּצֶלֶם אֱלֹקִים",tr:"B'tzelem Elokim",en:"In the image of God.",src:"Bereishit (Genesis) 1:27",q:["What strength or talent did Hashem give you?"]}
 ];
 const TB={};TEACH.forEach(t=>TB[t.id]=t);
-const GLOSS=[
- ["תּוֹדָה","Todah","Thank you."],
- ["הַשֵּׁם","Hashem","God. Literally “the Name.”"],
- ["בְּרָכָה","Brachah","A blessing. More than one: brachot."],
- ["מִצְוָה","Mitzvah","A commandment; a good deed. More than one: mitzvot."],
- ["הַכָּרַת הַטּוֹב","Hakarat hatov","Recognizing the good; gratitude."],
- ["חֶסֶד","Chesed","Loving-kindness."],
- ["צְדָקָה","Tzedakah","Charity. Literally “justice.”"],
- ["נֵס","Nes","A miracle."],
- ["שַׁבָּת","Shabbat","The Sabbath, the day of rest from Friday night to Saturday night."],
- ["תּוֹרָה","Torah","“Teaching”: the Five Books of Moses and all Jewish learning."],
- ["תְּהִלִּים","Tehillim","The Book of Psalms."],
- ["פִּרְקֵי אָבוֹת","Pirkei Avot","“Ethics of the Fathers,” a book of the sages' short sayings."],
- ["תַּלְמוּד","Talmud","The great collection of the sages' discussions of Jewish law and life."],
- ["מוֹדִים","Modim","“We give thanks,” the thanksgiving blessing in the daily prayer."],
- ["אָמֵן","Amen","“So be it.” Said after a blessing."],
- ["חַי","Chai","Life. Its letters add up to 18."],
- ["מַזָּל טוֹב","Mazal tov","Congratulations."],
- ["מָגֵן דָּוִד","Magen David","“Shield of David,” the six-pointed star."],
- ["סְבִיבוֹן","Sevivon","A dreidel, the spinning top of Chanukah. Its four letters stand for “a great miracle happened there.”"],
- ["נִיצוֹץ","Nitzotz","A spark."]
-];
+/* name, lat, lon, time zone, minutes before sunset for candle lighting */
+const CITIES=[["New York",40.71,-74.01,"America/New_York",18],["Lakewood, NJ",40.08,-74.21,"America/New_York",18],["Boston",42.36,-71.06,"America/New_York",18],["Philadelphia",39.95,-75.17,"America/New_York",18],["Baltimore",39.29,-76.61,"America/New_York",18],["Washington, DC",38.91,-77.04,"America/New_York",18],["Miami",25.76,-80.19,"America/New_York",18],["Atlanta",33.75,-84.39,"America/New_York",18],["Cleveland",41.5,-81.69,"America/New_York",18],["Detroit",42.33,-83.05,"America/Detroit",18],["Toronto",43.65,-79.38,"America/Toronto",18],["Montreal",45.5,-73.57,"America/Toronto",18],["Chicago",41.88,-87.63,"America/Chicago",18],["Dallas",32.78,-96.8,"America/Chicago",18],["Houston",29.76,-95.37,"America/Chicago",18],["Denver",39.74,-104.99,"America/Denver",18],["Phoenix",33.45,-112.07,"America/Phoenix",18],["Los Angeles",34.05,-118.24,"America/Los_Angeles",18],["San Francisco",37.77,-122.42,"America/Los_Angeles",18],["Seattle",47.61,-122.33,"America/Los_Angeles",18],["Vancouver",49.28,-123.12,"America/Vancouver",18],["Mexico City",19.43,-99.13,"America/Mexico_City",18],["Buenos Aires",-34.6,-58.38,"America/Argentina/Buenos_Aires",18],["São Paulo",-23.55,-46.63,"America/Sao_Paulo",18],
+ ["Jerusalem",31.78,35.22,"Asia/Jerusalem",40],["Tel Aviv",32.08,34.78,"Asia/Jerusalem",18],["Haifa",32.79,34.99,"Asia/Jerusalem",30],["Be'er Sheva",31.25,34.79,"Asia/Jerusalem",18],
+ ["London",51.51,-.13,"Europe/London",18],["Manchester",53.48,-2.24,"Europe/London",18],["Paris",48.86,2.35,"Europe/Paris",18],["Antwerp",51.22,4.4,"Europe/Brussels",18],["Amsterdam",52.37,4.9,"Europe/Amsterdam",18],["Berlin",52.52,13.4,"Europe/Berlin",18],["Zurich",47.37,8.54,"Europe/Zurich",18],["Vienna",48.21,16.37,"Europe/Vienna",18],["Budapest",47.5,19.04,"Europe/Budapest",18],["Rome",41.9,12.5,"Europe/Rome",18],["Madrid",40.42,-3.7,"Europe/Madrid",18],["Kyiv",50.45,30.52,"Europe/Kiev",18],["Moscow",55.76,37.62,"Europe/Moscow",18],
+ ["Johannesburg",-26.2,28.05,"Africa/Johannesburg",18],["Cape Town",-33.92,18.42,"Africa/Johannesburg",18],["Melbourne",-37.81,144.96,"Australia/Melbourne",18],["Sydney",-33.87,151.21,"Australia/Sydney",18]];
 const MILE={1:"Your first thank-you!",18:"Chai (life)! 18 thank-yous.",36:"Double chai (life)! 36 thank-yous.",100:"100! Rabbi Meir taught to say 100 brachot (blessings) a day.",180:"180, ten times chai (life).",365:"365, a full year of days.",500:"500 thank-yous!",1000:"1,000 thank-yous. Mazal tov (congratulations)!"};
 const SHAPES={star:{name:"Magen David · Star of David",icon:'<path d="M10 1.8l7.2 12.4H2.8z M10 18.2L2.8 5.8h14.4z"/>'},dreidel:{name:"Sevivon · dreidel",icon:'<path d="M10 1.5v4M4.5 5.5h11v6.5L10 18.5 4.5 12z"/>'},gem:{name:"Nitzotz · spark",icon:'<path d="M5.5 3h9l4 5L10 18 1.5 8z M1.5 8h17"/>'}};
 const $=id=>document.getElementById(id);
@@ -351,7 +356,8 @@ function draw(){
   if(!deck.length){TEACH.forEach(t=>t.q.forEach(q=>deck.push({t:t.id,cat:t.cat,q})));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
   return deck.pop();
 }
-function streak(by){let n=0;const d=new Date();if(!by[dayKey(d)])d.setDate(d.getDate()-1);while(by[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function streak(by){let n=0;const d=new Date();if(!by[dayKey(d)])d.setDate(d.getDate()-1);for(let i=0;i<4000;i++){if(by[dayKey(d)])n++;else if(d.getDay()!==6)break;d.setDate(d.getDate()-1)}return n}
+function noteHTML(s){const t=TB[s.t];return `<article class="note"><div class="nh mono"><span>${CATS[s.cat]||"Gratitude"}</span><time>${fmt(s.ts)}</time></div><p class="nt">${esc(s.text)}</p><p class="nq">${esc(s.q)}</p>${t?`<div class="tri">${tri(t.he,t.tr,t.en,t.src)}</div>`:""}<div class="nf mono">${s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:""}<button data-del="${esc(s.id)}">Delete</button></div></article>`}
 function render(){
   const n=seeds.length,tk=dayKey(Date.now()),by={};
   seeds.forEach(s=>{const k=dayKey(s.ts);by[k]=(by[k]||0)+1});
@@ -369,11 +375,68 @@ function render(){
   const q=$("q").value.trim().toLowerCase();
   const list=typed.filter(s=>(filt==="all"||s.cat===filt)&&(!q||(s.text+" "+s.q).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
   $("tools").hidden=!typed.length;
-  $("notes").innerHTML=list.length?list.map(s=>{const t=TB[s.t];return `<article class="note"><div class="nh mono"><span>${CATS[s.cat]||"Gratitude"}</span><time>${fmt(s.ts)}</time></div><p class="nt">${esc(s.text)}</p><p class="nq">${esc(s.q)}</p>${t?`<div class="tri">${tri(t.he,t.tr,t.en,t.src)}</div>`:""}<div class="nf mono">${s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:""}<button data-del="${esc(s.id)}">Delete</button></div></article>`}).join(""):`<p class="empty">${typed.length?"Nothing matches.":"Nothing here yet. When you write an answer on a card, it shows up here."}</p>`;
+  renderWeek();
+  $("notes").innerHTML=list.length?list.map(noteHTML).join(""):`<p class="empty">${typed.length?"Nothing matches.":"Nothing here yet. When you write an answer on a card, it shows up here."}</p>`;
+}
+/* ---------- week recap and Shabbat times ---------- */
+const CK="todah.city";let city=0,wo=0;
+function sunDown(y,m,d,lat,lon,alt){const r=Math.PI/180,n=Math.round(Date.UTC(y,m-1,d,12)/864e5+2440587.5-2451545)+.0008,J=n-lon/360,M=(357.5291+.98560028*J)%360,
+  C=1.9148*Math.sin(M*r)+.02*Math.sin(2*M*r)+.0003*Math.sin(3*M*r),L=(M+C+180+102.9372)%360,Jt=2451545+J+.0053*Math.sin(M*r)-.0069*Math.sin(2*L*r),
+  sd=Math.sin(L*r)*Math.sin(23.4397*r),cd=Math.cos(Math.asin(sd)),cw=(Math.sin(alt*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);
+  return cw<-1||cw>1?null:(Jt+Math.acos(cw)/r/360-2440587.5)*864e5}
+function shabbat(now){
+  const c=CITIES[city],ps={};
+  new Intl.DateTimeFormat("en-US",{timeZone:c[3],year:"numeric",month:"numeric",day:"numeric",weekday:"short"}).formatToParts(now).forEach(p=>ps[p.type]=p.value);
+  const dow=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(ps.weekday),base=Date.UTC(+ps.year,+ps.month-1,+ps.day);
+  const at=k=>{const f=new Date(base+k*864e5),s=new Date(base+(k+1)*864e5),
+    a=sunDown(f.getUTCFullYear(),f.getUTCMonth()+1,f.getUTCDate(),c[1],c[2],-.833),b=sunDown(s.getUTCFullYear(),s.getUTCMonth()+1,s.getUTCDate(),c[1],c[2],-8.5);
+    return{light:a==null?null:Math.floor((a-(c[4]+2)*6e4)/6e4)*6e4,end:b==null?null:Math.ceil(b/6e4)*6e4}};
+  let k=dow===6?-1:5-dow,t=at(k);
+  if(t.end!=null&&now>=t.end)t=at(k+7);
+  return t;
+}
+const left=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h ${mm}m`:h?`${h}h ${mm}m`:`${mm}m`};
+function renderShab(){
+  const now=Date.now();let t;
+  try{t=shabbat(now)}catch(e){t={light:null,end:null}}
+  let f;try{f=new Intl.DateTimeFormat(undefined,{timeZone:CITIES[city][3],weekday:"short",hour:"numeric",minute:"2-digit"})}catch(e){f=new Intl.DateTimeFormat(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})}
+  $("scl").textContent=t.light==null?"–":f.format(t.light);$("shv").textContent=t.end==null?"–":f.format(t.end);
+  if(t.light==null||t.end==null){$("slab").textContent="Shabbat";$("sbig").textContent="–";$("she").textContent="שַׁבָּת";return}
+  const on=now>=t.light;
+  $("slab").textContent=on?"Shabbat shalom · ends in":"Shabbat begins in";
+  $("she").textContent=on?"שַׁבָּת שָׁלוֹם":"שַׁבָּת";
+  $("sbig").textContent=left((on?t.end:t.light)-now);
+}
+function initCity(){
+  let tz="",saved=null;
+  try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+  try{saved=localStorage.getItem(CK)}catch(e){}
+  let i=CITIES.findIndex(c=>c[0]===saved);if(i<0)i=CITIES.findIndex(c=>c[3]===tz);city=i<0?0:i;
+  $("city").innerHTML=CITIES.map((c,k)=>`<option value="${k}"${k===city?" selected":""}>${c[0]}</option>`).join("");
+  $("city").addEventListener("change",e=>{city=+e.target.value;try{localStorage.setItem(CK,CITIES[city][0])}catch(x){}renderShab()});
+  $("wprev").addEventListener("click",()=>{wo--;renderWeek()});
+  $("wnext").addEventListener("click",()=>{if(wo<0){wo++;renderWeek()}});
+  setInterval(()=>{if(view==="week"&&wo===0)renderShab()},15000);
+}
+function renderWeek(){
+  const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-a.getDay()+wo*7);
+  const b=new Date(a);b.setDate(b.getDate()+7);const z=new Date(b);z.setDate(z.getDate()-1);
+  const md=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  $("wrange").textContent=md(a)+" – "+md(z)+(wo===0?" · this week":wo===-1?" · last week":"");
+  $("wnext").disabled=wo>=0;
+  $("shab").hidden=wo!==0;if(wo===0)renderShab();
+  const wk=seeds.filter(s=>s.ts>=a.getTime()&&s.ts<b.getTime()),typed=wk.filter(s=>s.text).sort((x,y)=>y.ts-x.ts);
+  const days=new Set(wk.map(s=>dayKey(s.ts))).size,cc={},tc={};
+  wk.forEach(s=>{cc[s.cat]=(cc[s.cat]||0)+1;if(TB[s.t])tc[s.t]=(tc[s.t]||0)+1});
+  const top=Object.keys(cc).sort((x,y)=>cc[y]-cc[x])[0],tt=Object.keys(tc).sort((x,y)=>tc[y]-tc[x])[0]||"oneg",t=TB[tt];
+  $("wstats").innerHTML=[[wk.length,"Thank-yous"],[days+" of 7","Days"],[typed.length,"Written"]].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join("")+`<div><b class="txt">${top&&CATS[top]?CATS[top]:"–"}</b><small>Top theme</small></div>`;
+  $("carry").innerHTML=`<p class="lab mono">${tc[tt]?"Your teaching of the week":"A teaching for Shabbat"}</p><div class="tri">${tri(t.he,t.tr,t.en,t.src)}</div>`;
+  $("wnotes").innerHTML=typed.length?typed.map(noteHTML).join(""):`<p class="empty">${wk.length?"Nothing written down this week.":"No thank-yous this week yet."}</p>`;
 }
 function show(v){
-  view=v;["tree","board","words"].forEach(k=>$("v-"+k).hidden=k!==v);
+  view=v;["tree","week","board"].forEach(k=>$("v-"+k).hidden=k!==v);
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  if(v==="week"){wo=0;renderWeek()}
   const want=v==="tree"?"":"#"+v;
   if(location.hash!==want)try{history.replaceState(null,"",want||location.pathname+location.search)}catch(e){}
 }
@@ -422,20 +485,21 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){show(b.dataset.v);render()}});
 $("q").addEventListener("input",render);
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filt=b.dataset.f;render()}});
-$("notes").addEventListener("click",async e=>{
+const noteClick=async e=>{
   const d=e.target.closest("[data-del]"),c=e.target.closest("[data-copy]");
   if(d){const s=seeds.find(x=>x.id===d.dataset.del);if(!s)return;drop(s.id);render();toast("Note deleted",()=>{put(s);render()})}
   if(c){const s=seeds.find(x=>x.id===c.dataset.copy);if(!s)return;
     try{await navigator.clipboard.writeText("I was practicing hakarat hatov (recognizing the good) today and thought of you. "+s.text+" Thank you!");toast("Copied. Paste it into a message to them")}catch(err){toast("Couldn't copy here. Try selecting the text")}}
-});
+};
+$("notes").addEventListener("click",noteClick);$("wnotes").addEventListener("click",noteClick);
 $("tundo").addEventListener("click",()=>{if(undoFn){undoFn();undoFn=null}$("toast").classList.remove("on")});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);show(h==="board"||h==="words"?h:"tree");render()});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);show(h==="board"||h==="week"?h:"tree");render()});
 
 function start(data){
   setShapeBtn();
-  $("glist").innerHTML=GLOSS.map(g=>`<div class="tri">${tri(g[0],g[1],g[2])}</div>`).join("");
+  initCity();
   const h=location.hash.slice(1);
-  show(data.view||(h==="board"||h==="words"?h:"tree"));
+  show(data.view||(h==="board"||h==="week"?h:"tree"));
   try{S3=make3D(st,shape)}catch(e){S3=null}
   if(!S3)S3=fallback(st);
   render();

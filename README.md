@@ -10,11 +10,14 @@ A small web app for practicing gratitude (hakarat hatov) built around Jewish val
 - **Each card is one matched set:** a Jewish teaching and a gratitude question drawn from that
   teaching. There are 34 teachings and about 50 questions across seven themes: your body, creation,
   people, small things, good deeds, hard days and what you have.
-- **Hebrew is always blue**, followed by how to say it and then what it means. The **Words** tab is
-  a glossary in the same pattern.
+- **Hebrew is always blue** and right to left, followed by how to say it and then what it means.
+- **Week** is a recap of the current week (Sunday to Shabbat) with a countdown to Shabbat. Candle
+  lighting and Havdalah are estimated from sunset for a city you pick; the first guess comes from
+  the device's time zone. Arrows step back through earlier weeks.
 - Typing is optional. Anything you write goes to the **Board**, where you can search, filter,
   delete (with undo) and copy a thank-you message for the people you wrote about.
 - Today's count, an all-time total, a streak and a row of the last seven days show your rhythm.
+  A Saturday with no entries does not break the streak.
 
 ## Run it
 
