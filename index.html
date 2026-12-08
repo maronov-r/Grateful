@@ -78,13 +78,13 @@ main{flex:1;display:flex;flex-direction:column}
 .stats b{display:block;font-size:clamp(24px,6vw,32px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
 .stats small{font-size:11px;color:var(--mut)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools[hidden]{display:none}
 #q{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:999px;color:var(--ink);flex:1 1 220px;max-width:340px;box-shadow:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:0;background:none;border-radius:999px;min-height:36px;padding:0 14px;font-size:12px;color:var(--mut)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;align-items:start}
 .note{background:var(--card);border-radius:24px;padding:18px 18px 8px}
-.note.sample{opacity:.6}
 .nh{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mut)}
 .nh time{white-space:nowrap}
 .nt{margin:12px 0 10px;font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -97,7 +97,7 @@ main{flex:1;display:flex;flex-direction:column}
 .nf button{border:0;background:none;color:var(--mut);min-height:36px;padding:0 8px;border-radius:10px;font-size:11px}
 .nf button:hover{color:var(--ink);background:var(--bg)}
 .small{font-size:14px;color:var(--mut)}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:48px 20px;max-width:22em;margin:0 auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px}
 .legend .he{font-size:15px}
 .legend b{font-weight:600}
@@ -148,8 +148,7 @@ textarea:focus{outline:2px solid var(--ink)}
   <section id="v-board" class="view page" hidden>
     <div><h2>Board</h2><p class="sub mono">Everything you wrote down</p></div>
     <div class="stats mono" id="stats"></div>
-    <div class="tools"><input id="q" class="glass" type="search" placeholder="Search your notes" aria-label="Search your notes"><div class="chips mono" id="chips"></div></div>
-    <p id="samplenote" class="small" hidden>Examples of what a note looks like. They go away when you write your first one.</p>
+    <div class="tools" id="tools"><input id="q" class="glass" type="search" placeholder="Search your notes" aria-label="Search your notes"><div class="chips mono" id="chips"></div></div>
     <div class="notes" id="notes"></div>
     <p class="small" id="where"></p>
   </section>
@@ -231,11 +230,6 @@ const GLOSS=[
  ["מָגֵן דָּוִד","Magen David","“Shield of David,” the six-pointed star."],
  ["סְבִיבוֹן","Sevivon","A dreidel, the spinning top of Chanukah. Its four letters stand for “a great miracle happened there.”"],
  ["נִיצוֹץ","Nitzotz","A spark."]
-];
-const SAMPLES=[
- {id:"x1",cat:"people",t:"hakarat",q:"Who made your week a little easier? What did they do?",text:"My sister drove me to the train when it was pouring. She didn't even complain.",ts:Date.now()-864e5},
- {id:"x2",cat:"body",t:"nishmat",q:"Take one slow breath. What does it feel like to simply breathe?",text:"Cold air on the walk this morning. I could feel every breath.",ts:Date.now()-1728e5},
- {id:"x3",cat:"mitzvot",t:"oneg",q:"Think of your last Shabbat (Sabbath). What was the best moment?",text:"Singing with everyone around the table, all off-key.",ts:Date.now()-2592e5}
 ];
 const MILE={1:"Your first thank-you!",18:"Chai (life)! 18 thank-yous.",36:"Double chai (life)! 36 thank-yous.",100:"100! Rabbi Meir taught to say 100 brachot (blessings) a day.",180:"180, ten times chai (life).",365:"365, a full year of days.",500:"500 thank-yous!",1000:"1,000 thank-yous. Mazal tov (congratulations)!"};
 const SHAPES={star:{name:"Magen David · Star of David",icon:'<path d="M10 1.8l7.2 12.4H2.8z M10 18.2L2.8 5.8h14.4z"/>'},dreidel:{name:"Sevivon · dreidel",icon:'<path d="M10 1.5v4M4.5 5.5h11v6.5L10 18.5 4.5 12z"/>'},gem:{name:"Nitzotz · spark",icon:'<path d="M5.5 3h9l4 5L10 18 1.5 8z M1.5 8h17"/>'}};
@@ -372,10 +366,10 @@ function render(){
   $("stats").innerHTML=[[td,"Today"],[n,"All time"],[typed.length,"Written"],[sk,"Day streak"]].map(a=>`<div><b>${a[0]}</b><small>${a[1]}</small></div>`).join("");
   const counts={};typed.forEach(s=>counts[s.cat]=(counts[s.cat]||0)+1);
   $("chips").innerHTML=`<button class="chip" data-f="all" aria-pressed="${filt==="all"}">All</button>`+Object.keys(CATS).filter(k=>counts[k]||filt===k).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${CATS[k]} ${counts[k]||0}</button>`).join("");
-  const q=$("q").value.trim().toLowerCase(),sample=!typed.length;
-  const list=(sample?SAMPLES:typed).filter(s=>(filt==="all"||s.cat===filt)&&(!q||(s.text+" "+s.q).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
-  $("samplenote").hidden=!sample;
-  $("notes").innerHTML=list.length?list.map(s=>{const t=TB[s.t];return `<article class="note${sample?" sample":""}"><div class="nh mono"><span>${CATS[s.cat]||"Gratitude"}</span><time>${fmt(s.ts)}</time></div><p class="nt">${esc(s.text)}</p><p class="nq">${esc(s.q)}</p>${t?`<div class="tri">${tri(t.he,t.tr,t.en,t.src)}</div>`:""}<div class="nf mono">${sample?"":(s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:"")+`<button data-del="${esc(s.id)}">Delete</button>`}</div></article>`}).join(""):`<p class="empty">Nothing matches yet.</p>`;
+  const q=$("q").value.trim().toLowerCase();
+  const list=typed.filter(s=>(filt==="all"||s.cat===filt)&&(!q||(s.text+" "+s.q).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
+  $("tools").hidden=!typed.length;
+  $("notes").innerHTML=list.length?list.map(s=>{const t=TB[s.t];return `<article class="note"><div class="nh mono"><span>${CATS[s.cat]||"Gratitude"}</span><time>${fmt(s.ts)}</time></div><p class="nt">${esc(s.text)}</p><p class="nq">${esc(s.q)}</p>${t?`<div class="tri">${tri(t.he,t.tr,t.en,t.src)}</div>`:""}<div class="nf mono">${s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:""}<button data-del="${esc(s.id)}">Delete</button></div></article>`}).join(""):`<p class="empty">${typed.length?"Nothing matches.":"Nothing here yet. When you write an answer on a card, it shows up here."}</p>`;
 }
 function show(v){
   view=v;["tree","board","words"].forEach(k=>$("v-"+k).hidden=k!==v);
