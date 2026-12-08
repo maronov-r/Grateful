@@ -3,7 +3,7 @@
   "short_name": "Rimon",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fff4f3",
-  "theme_color": "#a3122b",
+  "background_color": "#e6e6e6",
+  "theme_color": "#e6e6e6",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
