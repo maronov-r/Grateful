@@ -14,6 +14,10 @@ A small web app for practicing gratitude (hakarat hatov) built around Jewish val
 - **Week** is a recap of the current week (Sunday to Shabbat) with a countdown to Shabbat. Candle
   lighting and Havdalah are estimated from sunset for a city you pick; the first guess comes from
   the device's time zone. Arrows step back through earlier weeks.
+- **Each week has its Torah portion** on the Week page: the portion's name, a short learning from
+  it and a gratitude question to answer. The first tap of the week on Today pulls that question
+  too. The reading schedule is built in through 2042, for both the diaspora and Israel (pick an
+  Israeli city to use Israel's). Festival weeks show the festival instead.
 - Typing is optional. Anything you write goes to the **Board**, where you can search, filter,
   delete (with undo) and copy a thank-you message for the people you wrote about.
 - Today's count, an all-time total, a streak and a row of the last seven days show your rhythm.

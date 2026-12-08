@@ -116,8 +116,12 @@ main{flex:1;display:flex;flex-direction:column}
 .shab select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:0;border-radius:999px;min-height:40px;padding:0 16px;max-width:100%}
 .shab .foot small{font-size:11px;color:var(--mut)}
 .stats b.txt{font-size:19px;letter-spacing:-.02em;line-height:1.35;padding:.3em 0 .12em}
-.carry{background:var(--card);border-radius:24px;padding:18px;max-width:640px}
-.carry .lab{font-size:11px;color:var(--mut);margin-bottom:8px}
+.par{background:var(--card);border-radius:28px;padding:22px 22px 20px;max-width:640px}
+.par[hidden]{display:none}
+.par .lab{font-size:12px;color:var(--mut);margin-bottom:10px}
+.par .learn{font-size:16px;line-height:1.5;margin-top:14px;border-top:1px solid var(--bg);padding-top:14px;text-wrap:pretty}
+.par .pq{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1.3;margin-top:12px;text-wrap:pretty}
+.par .btn{display:block;width:100%;margin-top:18px}
 .sheet{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom));z-index:5}
 .sheet[hidden]{display:none}
 .card{position:relative;width:min(520px,100%);border-radius:32px;padding:30px 26px 22px;max-height:calc(100% - 24px);overflow:auto;animation:up .45s cubic-bezier(.2,.9,.3,1.15)}
@@ -130,6 +134,7 @@ textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.4;pa
 textarea::placeholder{color:var(--mut)}
 textarea:focus{outline:2px solid var(--ink)}
 .acts{display:flex;gap:10px}
+.btn[hidden]{display:none!important}
 .btn{min-height:52px;border-radius:999px;padding:0 20px;border:0;white-space:nowrap}
 .btn.ghost{background:color-mix(in srgb,var(--card) 70%,transparent);width:52px;padding:0;display:grid;place-items:center;flex:none}
 .btn.ghost svg{width:20px;height:20px}
@@ -174,8 +179,8 @@ textarea:focus{outline:2px solid var(--ink)}
       <dl><dt>Candle lighting</dt><dd id="scl">–</dd><dt>Havdalah <small>· Shabbat ends</small></dt><dd id="shv">–</dd></dl>
       <div class="foot"><select id="city" aria-label="City for Shabbat times"></select><small class="mono">Estimated from sunset</small></div>
     </div>
+    <div class="par" id="par" hidden></div>
     <div class="stats mono" id="wstats"></div>
-    <div class="carry" id="carry"></div>
     <div class="notes" id="wnotes"></div>
   </section>
 </main>
@@ -192,7 +197,7 @@ textarea:focus{outline:2px solid var(--ink)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const CATS={body:"Your body",world:"Creation",people:"People",small:"Small things",mitzvot:"Good deeds",hard:"Hard days",portion:"What you have"};
+const CATS={body:"Your body",world:"Creation",people:"People",small:"Small things",mitzvot:"Good deeds",hard:"Hard days",portion:"What you have",torah:"Torah portion"};
 /* each teaching carries the questions that come straight out of it */
 const TEACH=[
  {id:"modeh",cat:"body",he:"מוֹדֶה אֲנִי לְפָנֶיךָ",tr:"Modeh ani lefanecha",en:"I give thanks before You.",src:"The first words said on waking up",q:["You woke up this morning. What's one thing you're glad you get to do today?","What was the first good thing you noticed today?"]},
@@ -231,6 +236,18 @@ const TEACH=[
  {id:"tzelem",cat:"portion",he:"בְּצֶלֶם אֱלֹקִים",tr:"B'tzelem Elokim",en:"In the image of God.",src:"Bereishit (Genesis) 1:27",q:["What strength or talent did Hashem give you?"]}
 ];
 const TB={};TEACH.forEach(t=>TB[t.id]=t);
+/* weekly Torah portions: Hebrew, name, meaning, chapters, a learning and a question */
+const PAR=[["בְּרֵאשִׁית","Bereishit","In the beginning","1:1–6:8","Six times God looks at the new world and sees that it is good. At the end, it is very good.","Look at your own world today. What in it is good, even very good?"],["נֹחַ","Noach","Noah","6:9–11:32","After the flood, the first thing Noach does on dry land is build an altar and give thanks.","What storm have you come through? Who or what got you to dry land?"],["לֶךְ־לְךָ","Lech Lecha","Go forth","12:1–17:27","Avraham is told to leave everything familiar for a land he has not seen, with the promise: you will be a blessing.","What leap into the unknown turned into a blessing for you?"],["וַיֵּרָא","Vayera","And He appeared","18:1–22:24","Avraham runs to welcome three strangers, washes their feet and feeds them his best.","Who welcomed you in when they didn't have to?"],["חַיֵּי שָׂרָה","Chayei Sarah","The life of Sarah","23:1–25:18","Rivkah draws water for a stranger and for all his camels. Her kindness is how Avraham's servant knows she is the one.","Whose everyday kindness changed the direction of your life?"],["תּוֹלְדוֹת","Toldot","Generations","25:19–28:9","Yitzchak reopens the wells his father dug and calls them by the same names.","What did the generation before you dig that you still drink from?"],["וַיֵּצֵא","Vayetzei","And he went out","28:10–32:3","Leah names her fourth son Yehudah, saying: this time I will thank Hashem. The word Jew, Yehudi, comes from that word for thanks.","What are you thanking Hashem for this time?"],["וַיִּשְׁלַח","Vayishlach","And he sent","32:4–36:43","Before meeting Esav, Yaakov prays: I am too small for all the kindness You have shown me.","What kindness have you received that feels bigger than you earned?"],["וַיֵּשֶׁב","Vayeshev","And he settled","37:1–40:23","Yosef is thrown into a pit and then a prison, yet the Torah says Hashem was with him. Even there, he notices two sad faces and asks what is wrong.","When were you in a low place and still not alone?"],["מִקֵּץ","Miketz","At the end","41:1–44:17","Yosef goes from prison to palace in one day. Asked to explain Pharaoh's dreams, he says: it is not me, God will answer.","Which success of yours had help behind it? Whose help?"],["וַיִּגַּשׁ","Vayigash","And he approached","44:18–47:27","Yosef forgives his brothers and tells them it was God who sent him ahead, to keep people alive.","What painful chapter can you now see some good in?"],["וַיְחִי","Vayechi","And he lived","47:28–50:26","Yaakov tells Yosef: I never expected to see your face again, and God has let me see your children too.","What have you been given that you never expected to see?"],["שְׁמוֹת","Shemot","Names","1:1–6:1","Two midwives, a big sister and Pharaoh's own daughter each quietly help save a baby's life.","Who quietly looked out for you when you were small or in need?"],["וָאֵרָא","Va'era","And I appeared","6:2–9:35","Aharon, not Moshe, strikes the Nile. Rashi explains that the river protected Moshe as a baby, so he would not strike it.","What place or thing once protected you? How could you honor it?"],["בֹּא","Bo","Come","10:1–13:16","On the way out of Egypt the people are told: when your children ask, tell them the story.","What story of how you got here do you want to pass on?"],["בְּשַׁלַּח","Beshalach","When he sent","13:17–17:16","After crossing the sea the people burst into song, and in the wilderness manna falls fresh every morning.","What made you want to sing lately? What daily bread showed up for you today?"],["יִתְרוֹ","Yitro","Jethro","18:1–20:23","Yitro hears all the good that was done for Israel and says: Baruch Hashem, blessed is Hashem.","Whose good news made you say Baruch Hashem (thank God)?"],["מִשְׁפָּטִים","Mishpatim","Laws","21:1–24:18","Among many laws, one keeps returning: care for the stranger, because you were strangers in Egypt.","What hard time of your own taught you to be kinder to others?"],["תְּרוּמָה","Terumah","Offering","25:1–27:19","The Mishkan (Tabernacle) is built from gifts given by every person whose heart moves them.","What do you have that you are glad to be able to give?"],["תְּצַוֶּה","Tetzaveh","You shall command","27:20–30:10","The people bring pure olive oil to keep a lamp burning always, the ner tamid.","Who or what is a steady light in your life?"],["כִּי תִשָּׂא","Ki Tisa","When you count","30:11–34:35","After the golden calf, the people are forgiven and Moshe comes down with a second set of tablets.","What second chance are you grateful for?"],["וַיַּקְהֵל","Vayakhel","And he gathered","35:1–38:20","The people bring so many gifts for the Mishkan (Tabernacle) that Moshe has to tell them to stop. There is more than enough.","Where in your life is there more than enough?"],["פְּקוּדֵי","Pekudei","Accountings","38:21–40:38","The work is finished. Moshe looks it over, sees it was done right, and blesses the people who made it.","What did you finish that you are proud of? Who helped?"],["וַיִּקְרָא","Vayikra","And He called","1:1–5:26","Offerings come in every size: an ox, a bird, or a handful of flour. Each one is accepted.","What small gift, given or received, meant a lot?"],["צַו","Tzav","Command","6:1–8:36","The todah, the thanksgiving offering, is brought by someone who came through danger. It must be eaten that day, so it is shared with many people.","What did you come through safely? Who would you invite to celebrate it?"],["שְׁמִינִי","Shemini","Eighth","9:1–11:47","The Torah teaches which foods to eat, asking us to pay attention to what is on the plate.","What food are you especially thankful for this week?"],["תַּזְרִיעַ","Tazria","She conceives","12:1–13:59","The portion opens with the birth of a child.","Whose arrival in your life changed it for the better?"],["מְצֹרָע","Metzora","One who is afflicted","14:1–15:33","A person who had to live apart is healed and welcomed back into the camp.","When were you welcomed back after being away, sick or left out?"],["אַחֲרֵי מוֹת","Acharei Mot","After the death","16:1–18:30","The Torah describes Yom Kippur, one day each year to be forgiven and start clean.","What fresh start are you grateful for?"],["קְדֹשִׁים","Kedoshim","Holy ones","19:1–20:27","Leave the corners of your field for the poor, and love your neighbor as yourself.","Who has treated you the way they would want to be treated?"],["אֱמוֹר","Emor","Say","21:1–24:23","The Torah lists the festivals, set times in the year for rest and joy.","Which holiday or family tradition are you most thankful for?"],["בְּהַר","Behar","On the mountain","25:1–26:2","Every seventh year the land rests, and so do the people who work it.","What rest have you been given lately?"],["בְּחֻקֹּתַי","Bechukotai","In My laws","26:3–27:34","The blessings promised are simple ones: rain in its season, enough to eat, and peace, so you lie down and no one makes you afraid.","Where do you feel safe? What peace do you have that is easy to overlook?"],["בְּמִדְבַּר","Bamidbar","In the wilderness","1:1–4:20","Every person is counted by name, and each tribe has its own place around the camp.","Where do you belong? Who makes you feel counted?"],["נָשֹׂא","Naso","Lift up","4:21–7:89","The kohanim (priests) are given the words of blessing: may Hashem bless you and keep you, and give you peace.","Who has blessed you with their words?"],["בְּהַעֲלֹתְךָ","Beha'alotcha","When you raise up","8:1–12:16","The people complain about the manna and miss the cucumbers of Egypt, forgetting the gift in front of them.","What gift in front of you have you stopped noticing?"],["שְׁלַח־לְךָ","Shelach Lecha","Send for yourself","13:1–15:41","Ten scouts see only giants. Calev and Yehoshua look at the same land and say it is very, very good.","Where could you look again and see the good instead of the giants?"],["קֹרַח","Korach","Korach","16:1–18:32","Korach has an honored place of his own but can only see what he was not given.","What role or gift of your own are you glad to have?"],["חֻקַּת","Chukat","The law of","19:1–22:1","When Miriam dies, the well dries up. Only then do the people understand that the water came because of her.","Who are you lucky to have right now, that you could appreciate while they are here?"],["בָּלָק","Balak","Balak","22:2–25:9","Bilam comes to curse and ends up blessing: how good are your tents, Yaakov.","What looked like a curse and turned into a blessing?"],["פִּינְחָס","Pinchas","Pinchas","25:10–30:1","Five sisters, the daughters of Tzelofchad, speak up for their share in the land and are told they are right.","Who stood up for you, or taught you to speak up?"],["מַטּוֹת","Matot","Tribes","30:2–32:42","The Torah teaches that a person must do what they said they would do.","Who kept a promise to you?"],["מַסְעֵי","Masei","Journeys","33:1–36:13","The Torah lists all forty-two stops of the journey through the wilderness. Every one is remembered.","Look back at the stops on your own journey. Which one are you grateful for now?"],["דְּבָרִים","Devarim","Words","1:1–3:22","Moshe begins his goodbye by reminding the people that Hashem carried them the way a parent carries a child.","When were you carried through something?"],["וָאֶתְחַנַּן","Va'etchanan","And I pleaded","3:23–7:11","Moshe describes houses full of good things you did not fill, wells you did not dig and vineyards you did not plant.","What good things do you enjoy that someone else built?"],["עֵקֶב","Eikev","Because","7:12–11:25","You will eat and be satisfied, and bless Hashem. This is the source of the blessing after a meal.","After your last good meal, who was there to thank?"],["רְאֵה","Re'eh","See","11:26–16:17","Moshe says: see, I set a blessing before you today.","What blessing is right in front of you today, if you look?"],["שׁוֹפְטִים","Shoftim","Judges","16:18–21:9","Justice, justice you shall pursue.","Who treated you fairly when it mattered?"],["כִּי־תֵצֵא","Ki Teitzei","When you go out","21:10–25:19","Return what someone lost, even if it takes effort, and pay a worker on the same day.","Who returned something to you, or looked out for you in a small way?"],["כִּי־תָבוֹא","Ki Tavo","When you come in","26:1–29:8","A farmer brings the first fruits, tells the story of how the people got here, and is told to rejoice in all the good.","What are your first fruits this season? What is the story behind them?"],["נִצָּבִים","Nitzavim","Standing","29:9–30:20","Moshe says the Torah is not in heaven or across the sea. It is very close to you, in your mouth and in your heart.","What good thing turned out to be closer than you thought?"],["וַיֵּלֶךְ","Vayeilech","And he went","31:1–31:30","Moshe hands the people to Yehoshua and tells him in front of everyone: be strong and brave.","Who gave you courage when you were starting something new?"],["הַאֲזִינוּ","Ha'azinu","Listen","32:1–32:52","In his last song Moshe says: remember the days of old, ask your father and he will tell you.","What did you learn from an older person's story?"],["וְזֹאת הַבְּרָכָה","V'Zot HaBerachah","And this is the blessing","33:1–34:12","Moshe's last act is to bless every tribe, one at a time.","Whose blessing or kind word do you still carry?"]];
+const HOL={"62":["פֶּסַח","Pesach","Passover","On Pesach we retell leaving Egypt as if we walked out ourselves, and sing Dayenu for each gift along the way.","What freedom do you have today that you would never want to lose?"],"63":["שָׁבוּעוֹת","Shavuot","The festival of Weeks","Shavuot marks the giving of the Torah at Sinai and the bringing of the first fruits.","What piece of wisdom are you glad was handed down to you?"],"64":["סֻכּוֹת","Sukkot","The festival of Booths","On Sukkot we leave our solid homes for a hut roofed with branches, and it is called the time of our joy.","What simple thing gave you joy this week? What shelters you?"],"65":["שְׁמִינִי עֲצֶרֶת","Shemini Atzeret","The eighth day of gathering","After seven days of Sukkot comes one more day, as if Hashem says: stay with Me a little longer.","What good time do you wish you could hold on to for one more day?"],"66":["רֹאשׁ הַשָּׁנָה","Rosh Hashanah","The head of the year","Rosh Hashanah opens the new year. Before asking for anything, it is a day to notice the year we were just given.","What from this past year are you most grateful for?"],"67":["יוֹם כִּפּוּר","Yom Kippur","The Day of Atonement","Yom Kippur is the day of forgiveness and of starting clean.","Who forgave you this year? What second chance were you given?"]};
+/* one character per Shabbat from 3 Oct 2026: diaspora and Israel schedules */
+const PSD="%123456789ABCDEFGHIJKLMNOPQRS!TUVWXY#Zabcxfyijklmnoz(r$%123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLtOP!!QuvVwYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLMNOPQRS!TUVWXY#Zabcxfyijklmnoz(r$%123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLtOP!!QuvVwYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLMNOPQRS!TUVWXY#Zabcxfyijklmnoz(r$%123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLMNOPQRST!UVWXYZabcdefghijklmnozr)$123456789ABCDEFGHIJKLtOP!!QuvVwYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLMNOPQRST!UVWXYZabcdefghijklmnozr)$123456789ABCDEFGHIJKLtOP!!QuvVwYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLtOP!QuvVwY#Zabcxfyijklmnoz(r$%123456789ABCDEFGHIJKLMNOPQRS!TUVWXYZabcdefyijklmnozr)$123456789ABCDEF",PSI="%123456789ABCDEFGHIJKLMNOPQRS!TUVWXYZabcdefyijklmnoz(r$%123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLtOP!QuvVWXYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLMNOPQRS!TUVWXYZabcdefyijklmnoz(r$%123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLtOP!QuvVWXYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLMNOPQRS!TUVWXYZabcdefyijklmnoz(r$%123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLMNOPQRST!UVWXYZabcdefghijklmnozr)$123456789ABCDEFGHIJKLtOP!QuvVWXYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnozr)$123456789ABCDEFGHIJKLMNOPQRST!UVWXYZabcdefghijklmnozr)$123456789ABCDEFGHIJKLtOP!QuvVWXYZabcdefyijklmnopqr$123456789ABCDEFGHIJKLtOP!QuvVwYZabcdefyijklmnoz(r$%123456789ABCDEFGHIJKLMNOPQRS!TUVWXYZabcdefyijklmnozr)$123456789ABCDEF";
+const PA="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%()*+,-.";
+const BOOKS=[[12,"Bereishit (Genesis)"],[23,"Shemot (Exodus)"],[33,"Vayikra (Leviticus)"],[43,"Bamidbar (Numbers)"],[54,"Devarim (Deuteronomy)"]];
+const book=i=>BOOKS.find(b=>i<b[0])[1];
+/* weeks when two portions are read together: code -> first portion */
+const DBL={55:22,56:27,57:29,58:32,59:39,60:42,61:51};
+PAR.forEach((p,i)=>TB["p"+(i+1)]={he:p[0],tr:"Parashat "+p[1],en:p[2],src:book(i)+" "+p[3]});
+Object.keys(HOL).forEach(k=>{const h=HOL[k];TB["h"+k]={he:h[0],tr:h[1],en:h[2]}});
 /* name, lat, lon, time zone, minutes before sunset for candle lighting */
 const CITIES=[["New York",40.71,-74.01,"America/New_York",18],["Lakewood, NJ",40.08,-74.21,"America/New_York",18],["Boston",42.36,-71.06,"America/New_York",18],["Philadelphia",39.95,-75.17,"America/New_York",18],["Baltimore",39.29,-76.61,"America/New_York",18],["Washington, DC",38.91,-77.04,"America/New_York",18],["Miami",25.76,-80.19,"America/New_York",18],["Atlanta",33.75,-84.39,"America/New_York",18],["Cleveland",41.5,-81.69,"America/New_York",18],["Detroit",42.33,-83.05,"America/Detroit",18],["Toronto",43.65,-79.38,"America/Toronto",18],["Montreal",45.5,-73.57,"America/Toronto",18],["Chicago",41.88,-87.63,"America/Chicago",18],["Dallas",32.78,-96.8,"America/Chicago",18],["Houston",29.76,-95.37,"America/Chicago",18],["Denver",39.74,-104.99,"America/Denver",18],["Phoenix",33.45,-112.07,"America/Phoenix",18],["Los Angeles",34.05,-118.24,"America/Los_Angeles",18],["San Francisco",37.77,-122.42,"America/Los_Angeles",18],["Seattle",47.61,-122.33,"America/Los_Angeles",18],["Vancouver",49.28,-123.12,"America/Vancouver",18],["Mexico City",19.43,-99.13,"America/Mexico_City",18],["Buenos Aires",-34.6,-58.38,"America/Argentina/Buenos_Aires",18],["São Paulo",-23.55,-46.63,"America/Sao_Paulo",18],
  ["Jerusalem",31.78,35.22,"Asia/Jerusalem",40],["Tel Aviv",32.08,34.78,"Asia/Jerusalem",18],["Haifa",32.79,34.99,"Asia/Jerusalem",30],["Be'er Sheva",31.25,34.79,"Asia/Jerusalem",18],
@@ -244,10 +261,10 @@ const tri=(he,tr,en,src)=>`<p class="he" lang="he" dir="rtl">${he}</p><p class="
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
 const fmt=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const LK="rimon.seeds.v1",SK="todah.shape";
+const LK="rimon.seeds.v1",PK="todah.par",SK="todah.shape";
 const loadLocal=()=>{try{const a=JSON.parse(localStorage.getItem(LK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(seeds))}catch(e){}};
-let seeds=loadLocal(),col=null,view="tree",cur=null,deck=[],filt="all",undoFn=null,tt=0,S3=null,busy=false,shape="star";
+let seeds=loadLocal(),col=null,view="tree",cur=null,deck=[],filt="all",undoFn=null,tt=0,S3=null,busy=false,shape="star",pseen="";
 try{const s=localStorage.getItem(SK);if(SHAPES[s])shape=s}catch(e){}
 
 /* ---------- 3D fidget object ---------- */
@@ -413,10 +430,30 @@ function initCity(){
   try{saved=localStorage.getItem(CK)}catch(e){}
   let i=CITIES.findIndex(c=>c[0]===saved);if(i<0)i=CITIES.findIndex(c=>c[3]===tz);city=i<0?0:i;
   $("city").innerHTML=CITIES.map((c,k)=>`<option value="${k}"${k===city?" selected":""}>${c[0]}</option>`).join("");
-  $("city").addEventListener("change",e=>{city=+e.target.value;try{localStorage.setItem(CK,CITIES[city][0])}catch(x){}renderShab()});
+  $("city").addEventListener("change",e=>{city=+e.target.value;try{localStorage.setItem(CK,CITIES[city][0])}catch(x){}renderWeek()});
   $("wprev").addEventListener("click",()=>{wo--;renderWeek()});
   $("wnext").addEventListener("click",()=>{if(wo<0){wo++;renderWeek()}});
   setInterval(()=>{if(view==="week"&&wo===0)renderShab()},15000);
+}
+const weekSat=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay()+6+(o||0)*7);return d};
+/* the portion read on a given Saturday (Israel's schedule when an Israeli city is picked) */
+function parsha(sat){
+  const i=Math.round((Date.UTC(sat.getFullYear(),sat.getMonth(),sat.getDate())-Date.UTC(2026,9,3))/6048e5);
+  const c=PA.indexOf((CITIES[city][3]==="Asia/Jerusalem"?PSI:PSD).charAt(i)||" ");
+  if(c<1)return null;
+  if(c>61){const h=HOL[c];return{t:"h"+c,he:h[0],name:h[1],mean:h[2],src:"In place of the weekly portion",learn:h[3],q:h[4],hol:1}}
+  if(c<55){const p=PAR[c-1];return{t:"p"+c,he:p[0],name:"Parashat "+p[1],mean:p[2],src:book(c-1)+" "+p[3],learn:p[4],q:p[5]}}
+  const a=DBL[c],p=PAR[a-1],r=PAR[a],n=a+sat.getFullYear()%2,u=PAR[n-1];
+  return{t:"p"+n,he:p[0]+" · "+r[0],name:"Parashat "+p[1]+"-"+r[1],mean:p[2]+" · "+r[2],src:book(a-1)+" "+p[3].split("–")[0]+"–"+r[3].split("–")[1],learn:u[4],q:u[5]};
+}
+/* once a week, the first tap pulls the question from that week's portion */
+function weekly(){
+  const sat=weekSat(),p=parsha(sat);if(!p)return null;
+  const k=dayKey(sat),sun=new Date(sat);sun.setDate(sun.getDate()-6);
+  let seen=pseen;try{seen=seen||localStorage.getItem(PK)}catch(e){}
+  if(seen===k||seeds.some(s=>s.cat==="torah"&&s.ts>=sun.getTime()))return null;
+  pseen=k;try{localStorage.setItem(PK,k)}catch(e){}
+  return{t:p.t,cat:"torah",q:p.q,learn:p.learn};
 }
 function renderWeek(){
   const a=new Date();a.setHours(0,0,0,0);a.setDate(a.getDate()-a.getDay()+wo*7);
@@ -426,11 +463,14 @@ function renderWeek(){
   $("wnext").disabled=wo>=0;
   $("shab").hidden=wo!==0;if(wo===0)renderShab();
   const wk=seeds.filter(s=>s.ts>=a.getTime()&&s.ts<b.getTime()),typed=wk.filter(s=>s.text).sort((x,y)=>y.ts-x.ts);
-  const days=new Set(wk.map(s=>dayKey(s.ts))).size,cc={},tc={};
-  wk.forEach(s=>{cc[s.cat]=(cc[s.cat]||0)+1;if(TB[s.t])tc[s.t]=(tc[s.t]||0)+1});
-  const top=Object.keys(cc).sort((x,y)=>cc[y]-cc[x])[0],tt=Object.keys(tc).sort((x,y)=>tc[y]-tc[x])[0]||"oneg",t=TB[tt];
+  const days=new Set(wk.map(s=>dayKey(s.ts))).size,cc={};
+  wk.forEach(s=>{cc[s.cat]=(cc[s.cat]||0)+1});
+  const top=Object.keys(cc).sort((x,y)=>cc[y]-cc[x])[0];
   $("wstats").innerHTML=[[wk.length,"Thank-yous"],[days+" of 7","Days"],[typed.length,"Written"]].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join("")+`<div><b class="txt">${top&&CATS[top]?CATS[top]:"–"}</b><small>Top theme</small></div>`;
-  $("carry").innerHTML=`<p class="lab mono">${tc[tt]?"Your teaching of the week":"A teaching for Shabbat"}</p><div class="tri">${tri(t.he,t.tr,t.en,t.src)}</div>`;
+  let p=null;try{p=parsha(z)}catch(e){}
+  $("par").hidden=!p;
+  if(p){const did=wk.some(s=>s.cat==="torah");
+    $("par").innerHTML=`<p class="lab mono">${p.hol?(wo===0?"This Shabbat":"That Shabbat"):wo===0?"This week’s Torah portion":"Torah portion"}${did?" · answered":""}</p><div class="tri">${tri(p.he,p.name,p.mean,p.src)}</div><p class="learn">${p.learn}</p><p class="pq">${p.q}</p>${wo===0?`<button class="btn primary" data-par>${did?"Add another answer":"Answer this"}</button>`:""}`}
   $("wnotes").innerHTML=typed.length?typed.map(noteHTML).join(""):`<p class="empty">${wk.length?"Nothing written down this week.":"No thank-yous this week yet."}</p>`;
 }
 function show(v){
@@ -443,7 +483,8 @@ function show(v){
 function fill(){
   const t=TB[cur.t];
   $("pq").textContent=cur.q;
-  $("ptri").innerHTML=tri(t.he,t.tr,t.en);
+  $("ptri").innerHTML=tri(t.he,t.tr,cur.learn||t.en);
+  $("other").hidden=!!cur.fixed;
 }
 function openSheet(keep){cur=keep&&cur?cur:draw();fill();$("sheet").hidden=false;$("keep").focus({preventScroll:true})}
 const grow=()=>{const t=$("txt");t.style.height="auto";t.style.height=t.scrollHeight+"px"};
@@ -459,7 +500,7 @@ function tap(){
   S3&&S3.pop();
   const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
   try{navigator.vibrate&&navigator.vibrate([12,30,18])}catch(e){}
-  cur=null;setTimeout(()=>openSheet(),RM?0:460);
+  cur=weekly();setTimeout(()=>openSheet(true),RM?0:460);
 }
 function setShapeBtn(){$("shape").innerHTML=`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${SHAPES[shape].icon}</svg>`}
 const st=$("stage");
@@ -478,6 +519,11 @@ $("keep").addEventListener("click",()=>{
   toast(MILE[seeds.length]||(text?"Pinned to your board":"Todah · thank you"));
 });
 $("other").addEventListener("click",()=>{cur=draw();fill()});
+$("par").addEventListener("click",e=>{
+  if(!e.target.closest("[data-par]"))return;
+  const p=parsha(weekSat());if(!p)return;
+  cur={t:p.t,cat:"torah",q:p.q,learn:p.learn,fixed:1};openSheet(true);
+});
 $("txt").addEventListener("input",grow);
 $("close").addEventListener("click",closeSheet);
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
