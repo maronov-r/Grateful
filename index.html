@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rimon Gratitude</title>
-<meta name="claude:search" content="A tap-to-play gratitude app built around a pomegranate and Jewish values. Tap the pomegranate and a seed pops out with a prompt about Hashem, mitzvot, people, the body or creation; answer it in your head or write it down. Every gratitude is a seed toward 613, and written ones are pinned to a board of notes. Like a daily gratitude journal or a hakarat hatov practice.">
+<meta name="claude:search" content="A tap-to-play gratitude app built around a pomegranate and Jewish values. Tap the pomegranate and a seed pops out with a prompt about Hashem, mitzvot, people, the body or creation; answer it in your head or write it down. Every gratitude is a seed toward 613, and written ones are pinned to a board of notes. Hebrew terms come with transliteration and English, plus a glossary. Like a daily gratitude journal or a hakarat hatov practice.">
 <meta name="theme-color" content="#a3122b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100%;height:auto}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2{font-family:"Frank Ruhl Libre",Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
 [lang=he]{font-family:"Frank Ruhl Libre",serif}
@@ -91,12 +91,30 @@ main{flex:1;display:flex;flex-direction:column}
 @media(min-width:700px){.sheet{align-items:center}}
 .cathead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-inline-end:40px}
 .cathead .chip{border:0;background:var(--c);color:#fff;min-height:28px;font-weight:500}
-.cathead [lang=he]{font-size:20px;color:var(--mut)}
+.term{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:12px 0 0}
+.term [lang=he]{font-size:26px;line-height:1.2}
+.term i{font-weight:500;color:var(--ruby)}
+.term span:last-child{font-size:14px;color:var(--mut)}
+.teach{margin:12px 0 16px;padding:10px 14px;border-inline-start:4px solid var(--c,var(--deep));background:var(--bg);border-radius:0 12px 12px 0;font-size:14px}
+.teach p{margin:0}
+.teach [lang=he]{font-size:19px;line-height:1.3}
+.teach i{color:var(--ruby)}
+.teach small{color:var(--mut);font-size:13px}
+.top .sub{display:flex;flex-wrap:wrap;gap:0 6px}
+.top .sub [lang=he]{font-size:17px}
+.gloss{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.gloss h3{font-family:"Frank Ruhl Libre",serif;font-size:24px;margin:0 0 4px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px;margin-top:12px}
+.gl div{padding:8px 0;border-bottom:1px solid var(--line)}
+.gl b{font-weight:600}
+.gl [lang=he]{float:inline-end;font-size:18px;color:var(--mut)}
+.gl p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.ntr{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.ntr i{color:var(--ruby)}
 .prompt{font-family:"Frank Ruhl Libre",serif;font-size:clamp(23px,4vw,28px);line-height:1.2;margin:14px 0 16px;text-wrap:balance}
 label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
 textarea:focus{outline:2px solid var(--ruby);outline-offset:1px}
-.src{font-size:13px;color:var(--mut);margin:12px 0 16px;font-style:italic}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .btn{min-height:48px;border-radius:14px;padding:0 18px;white-space:nowrap;font-weight:500;border:1px solid var(--line);background:var(--card)}
 .btn.primary{flex:1;background:var(--deep);color:#fff;border-color:var(--deep);font-size:17px}
@@ -110,7 +128,7 @@ textarea:focus{outline:2px solid var(--ruby);outline-offset:1px}
 </head>
 <body>
 <header class="top">
-  <div><h1>Rimon <span lang="he">רִמּוֹן</span></h1><p id="greet">Modeh ani: I thank You</p></div>
+  <div><h1>Rimon <span lang="he">רִמּוֹן</span></h1><p class="sub" id="greet">Rimon means pomegranate</p></div>
   <nav class="tabs" aria-label="Views"><button data-v="tree" aria-pressed="true">Pomegranate</button><button data-v="board" aria-pressed="false">Board <span id="nb"></span></button></nav>
 </header>
 <main>
@@ -154,16 +172,18 @@ textarea:focus{outline:2px solid var(--ruby);outline-offset:1px}
     <p id="samplenote" class="small" hidden>Examples of what a note looks like. They go away when you write your first one.</p>
     <div class="notes" id="notes"></div>
     <p class="small" id="where"></p>
+    <section class="gloss" aria-labelledby="glh"><h3 id="glh">Words in Rimon</h3><p class="small">Hebrew, how to say it, and what it means.</p><div class="gl" id="glist"></div></section>
   </section>
 </main>
 <div id="sheet" class="sheet" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="pq">
     <button id="close" class="x" aria-label="Close">×</button>
-    <div class="cathead"><span class="chip" id="pc"></span><span lang="he" id="phe"></span></div>
+    <div class="cathead"><span class="chip" id="pc"></span></div>
+    <p class="term"><span lang="he" dir="rtl" id="phe"></span><i id="ptr"></i><span id="pmean"></span></p>
     <p id="pq" class="prompt"></p>
     <label for="txt">Write it down if you like. Written seeds go on your board.</label>
-    <textarea id="txt" rows="3" placeholder="I'm grateful for…"></textarea>
-    <p class="src" id="psrc"></p>
+    <textarea id="txt" rows="2" placeholder="I'm grateful for…"></textarea>
+    <div class="teach" id="teach"></div>
     <div class="acts"><button id="other" class="btn">Another</button><button id="keep" class="btn primary">Thank You, Hashem</button></div>
   </div>
 </div>
@@ -171,29 +191,54 @@ textarea:focus{outline:2px solid var(--ruby);outline-offset:1px}
 <script>
 {
 const CATS={
-  body:{en:"Your body",tr:"Asher Yatzar",he:"אֲשֶׁר יָצַר",c:"#c0122f",src:"From the blessing Asher Yatzar, said many times a day: Blessed are You, who heals all flesh and does wonders."},
-  world:{en:"Creation",tr:"Ma'aseh Bereishit",he:"מַעֲשֵׂה בְרֵאשִׁית",c:"#3d7a4b",src:"Oseh ma'aseh bereishit: the blessing on seeing mountains, lightning and the wonders of creation."},
-  people:{en:"People",tr:"Hakarat HaTov",he:"הַכָּרַת הַטּוֹב",c:"#b0581a",src:"Moshe did not strike the Nile himself, because its water once protected him (Rashi on Shemot 7:19). Even water deserves thanks."},
-  small:{en:"Small things",tr:"Shehakol",he:"שֶׁהַכֹּל",c:"#9b2f6b",src:"Shehakol nihyeh bidvaro: everything came to be by His word, even a glass of water."},
-  mitzvot:{en:"Mitzvot",tr:"Mitzvot",he:"מִצְווֹת",c:"#866000",src:"Mitzvah goreret mitzvah: one mitzvah brings another (Pirkei Avot 4:2)."},
-  hard:{en:"Hard days",tr:"Gam Zu L'Tovah",he:"גַּם זוּ לְטוֹבָה",c:"#574a8c",src:"Nachum Ish Gamzu said of every hardship, \"This too is for the good\" (Taanit 21a)."},
-  portion:{en:"What you have",tr:"Sameach B'Chelko",he:"שָׂמֵחַ בְּחֶלְקוֹ",c:"#236f80",src:"Who is rich? One who is happy with their portion (Pirkei Avot 4:1)."}
+  body:{en:"Your body",tr:"Asher Yatzar",he:"אֲשֶׁר יָצַר",mean:"\u201cWho formed\u201d: the blessing thanking Hashem for a healthy body",c:"#c0122f",
+    th:"ברוך אתה ה׳ רופא כל בשר ומפליא לעשות",tt:"Baruch Atah Hashem, rofei chol basar umafli la'asot",te:"Blessed are You, Hashem, who heals all flesh and does wonders.",ts:"From the Asher Yatzar blessing, said after using the bathroom"},
+  world:{en:"Creation",tr:"Ma'aseh Bereishit",he:"מַעֲשֵׂה בְרֵאשִׁית",mean:"\u201cThe work of creation\u201d",c:"#3d7a4b",
+    th:"ברוך אתה ה׳ ... עושה מעשה בראשית",tt:"Baruch Atah Hashem ... oseh ma'aseh vereishit",te:"Blessed are You, Hashem ... who makes the work of creation.",ts:"Said on seeing mountains, lightning and other wonders of nature"},
+  people:{en:"People",tr:"Hakarat HaTov",he:"הַכָּרַת הַטּוֹב",mean:"\u201cRecognizing the good\u201d that others do for you",c:"#b0581a",
+    th:"בירא דשתית מיניה לא תשדי ביה קלא",tt:"Bira d'shatit minei, la tishdei bei kala",te:"Don't throw a stone into a well you once drank from.",ts:"Talmud, Bava Kamma 92b (Aramaic)"},
+  small:{en:"Small things",tr:"Shehakol",he:"שֶׁהַכֹּל",mean:"\u201cThat everything\u2026\u201d: the blessing over everyday food and drink",c:"#9b2f6b",
+    th:"שהכל נהיה בדברו",tt:"Shehakol nihyeh bidvaro",te:"Everything came to be by His word.",ts:"The blessing said before water and many foods"},
+  mitzvot:{en:"Mitzvot",tr:"Mitzvot",he:"מִצְווֹת",mean:"\u201cCommandments\u201d: the good deeds Hashem asks of us",c:"#866000",
+    th:"מצוה גוררת מצוה",tt:"Mitzvah goreret mitzvah",te:"One good deed leads to another.",ts:"Pirkei Avot (Ethics of the Fathers) 4:2"},
+  hard:{en:"Hard days",tr:"Gam Zu L'Tovah",he:"גַּם זוּ לְטוֹבָה",mean:"\u201cThis too is for the good\u201d",c:"#574a8c",
+    th:"גם זו לטובה",tt:"Gam zu l'tovah",te:"This too is for the good.",ts:"What Nachum Ish Gamzu said about every hardship, Talmud, Taanit 21a"},
+  portion:{en:"What you have",tr:"Sameach B'Chelko",he:"שָׂמֵחַ בְּחֶלְקוֹ",mean:"\u201cHappy with your portion\u201d",c:"#236f80",
+    th:"איזהו עשיר? השמח בחלקו",tt:"Eizehu ashir? Hasame'ach b'chelko",te:"Who is rich? One who is happy with what they have.",ts:"Pirkei Avot (Ethics of the Fathers) 4:1"}
 };
+const GLOSS=[
+  ["Rimon","רִמּוֹן","Pomegranate. Tradition says it has 613 seeds, like the 613 mitzvot."],
+  ["Hashem","הַשֵּׁם","God. Literally \u201cthe Name\u201d."],
+  ["Brachah / Brachot","בְּרָכָה","A blessing / blessings."],
+  ["Mitzvah / Mitzvot","מִצְוָה","A commandment; a good deed."],
+  ["Modeh ani","מוֹדֶה אֲנִי","\u201cI thank You\u201d, the first words said on waking (Modah ani for women)."],
+  ["Chesed","חֶסֶד","Loving-kindness."],
+  ["Kavanah","כַּוָּנָה","Focus; meaning what you say in prayer."],
+  ["Tzedakah","צְדָקָה","Charity. Literally \u201cjustice\u201d."],
+  ["Tefillah / Daven","תְּפִלָּה","Prayer. \u201cDaven\u201d is Yiddish for \u201cto pray\u201d."],
+  ["Torah","תּוֹרָה","Teaching; the Five Books of Moses and Jewish learning."],
+  ["Shabbat","שַׁבָּת","The Sabbath, the day of rest from Friday night to Saturday night."],
+  ["Shul / Beit Knesset","בֵּית כְּנֶסֶת","Synagogue. \u201cShul\u201d is Yiddish."],
+  ["Shalom Aleichem","שָׁלוֹם עֲלֵיכֶם","\u201cPeace be with you\u201d, the song that welcomes Shabbat."],
+  ["Tehillim","תְּהִלִּים","The Book of Psalms."],
+  ["Chai","חַי","Life. Its letters add up to 18."],
+  ["Mazal tov","מַזָּל טוֹב","Congratulations."]
+];
 const P={
   body:["Name one part of your body that worked today without you asking it to.","Take one slow breath. What does it feel like to simply breathe?","What did your hands help you do today?","Your eyes are reading this. What's the most beautiful thing they saw this week?","Think of a time you were sick and got better. What healed?","Your legs carried you somewhere today. Where?","What's a sound you heard today that you're glad you could hear?","Your heart hasn't stopped once today. What did it carry you through?"],
   world:["Look outside. What's one thing in the sky right now?","What's your favourite kind of weather, and when did you last get it?","Name a fruit or vegetable you love. Someone had to plant it.","What animal makes you smile? What did Hashem get just right with it?","When did you last stop for a sunrise or sunset?","Rain, a shower, a cold drink: which water did you enjoy today?","What place in nature feels peaceful to you?","Pick a colour you saw today. Where was it?"],
-  people:["Who made your week a little easier? What did they do?","Who taught you something you still use?","Think of someone in your family. What's one thing you love about them?","Who could you thank today that you haven't yet?","Who made you laugh recently?","Who helps you that you rarely notice: a driver, a teacher, a cook?","Think of a friend who stuck by you. What did that mean to you?","Who davens for you, or would if you asked?"],
+  people:["Who made your week a little easier? What did they do?","Who taught you something you still use?","Think of someone in your family. What's one thing you love about them?","Who could you thank today that you haven't yet?","Who made you laugh recently?","Who helps you that you rarely notice: a driver, a teacher, a cook?","Think of a friend who stuck by you. What did that mean to you?","Who davens (prays) for you, or would if you asked?"],
   small:["What's the last thing you ate or drank? Where did it come from?","What's something in your room you'd miss if it disappeared?","Name one small thing that went right today.","What song, smell or taste made today better?","What do you use every day that works so well you forget it exists?","You slept in a bed last night. What else kept you safe and warm?","What made you smile in the last hour?","What are you looking forward to this week?"],
-  mitzvot:["What mitzvah did you get to do today?","What's one act of chesed you could do tomorrow?","When did someone do a mitzvah for you?","Which mitzvah do you enjoy most, and why?","Think of your last Shabbat. What was the best moment?","Which brachah did you say today with real kavanah?","Is there tzedakah you could give this week? Who would it help?","What Torah idea has stayed with you lately?"],
+  mitzvot:["What mitzvah (good deed) did you get to do today?","What's one act of chesed (kindness) you could do tomorrow?","When did someone do a mitzvah (good deed) for you?","Which mitzvah do you enjoy most, and why?","Think of your last Shabbat (Sabbath). What was the best moment?","Which brachah (blessing) did you say today with real kavanah (focus)?","Is there tzedakah (charity) you could give this week? Who would it help?","What idea from the Torah has stayed with you lately?"],
   hard:["What's hard right now? Is there a small good hiding inside it?","Think of a past struggle. What did it teach you?","What problem turned out better than you feared?","Who showed up for you during a hard time?","What are you stronger at now because it was difficult?","Today wasn't perfect. What still went okay?","What are you getting through right now, one day at a time?","When did a \"no\" turn out to be a gift?"],
   portion:["What's something you own that you're really glad to have?","Name three things you have today that you once wished for.","What talent or strength did Hashem give you?","What about your life would amaze you from ten years ago?","What do you have enough of right now?","What do you have that many people don't?","What are you grateful for about where you live?","If you could keep only one thing you love, what would it be?"]
 };
 const SAMPLES=[
   {id:"x1",cat:"people",q:"Who made your week a little easier? What did they do?",text:"My sister drove me to the train when it was pouring. She didn't even complain.",ts:Date.now()-864e5},
-  {id:"x2",cat:"body",q:"Take one slow breath. What does it feel like to simply breathe?",text:"Cold air on the walk to shul. I could feel every breath.",ts:Date.now()-1728e5},
-  {id:"x3",cat:"mitzvot",q:"Think of your last Shabbat. What was the best moment?",text:"Singing Shalom Aleichem with everyone around the table, all off-key.",ts:Date.now()-2592e5}
+  {id:"x2",cat:"body",q:"Take one slow breath. What does it feel like to simply breathe?",text:"Cold air on the walk to shul (synagogue). I could feel every breath.",ts:Date.now()-1728e5},
+  {id:"x3",cat:"mitzvot",q:"Think of your last Shabbat (Sabbath). What was the best moment?",text:"Singing Shalom Aleichem (the song that welcomes Shabbat) with everyone around the table, all off-key.",ts:Date.now()-2592e5}
 ];
-const MILE={1:"Your first seed!",18:"Chai! 18 seeds.",36:"Double chai! 36 seeds.",100:"100 seeds. Rabbi Meir taught 100 brachot a day.",248:"248 seeds, one for each positive mitzvah.",365:"365 seeds, a full year of days.",500:"500 seeds!",613:"613! A whole pomegranate. Mazal tov!"};
+const MILE={1:"Your first seed!",18:"Chai (life)! 18 seeds.",36:"Double chai (life)! 36 seeds.",100:"100 seeds. Rabbi Meir taught to say 100 brachot (blessings) a day.",248:"248 seeds, one for each positive mitzvah (\u201cdo\u201d commandment).",365:"365 seeds, a full year of days.",500:"500 seeds!",613:"613! A whole pomegranate. Mazal tov (congratulations)!"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
@@ -209,7 +254,8 @@ function draw(){
 }
 function greet(){
   const h=new Date().getHours();
-  $("greet").textContent=h<12?"Modeh ani: I thank You, for another morning":h<18?"Tov l'hodot laHashem: it is good to give thanks (Tehillim 92)":"Every seed is a brachah. What was good today?";
+  const g=h<12?["מוֹדֶה אֲנִי","Modeh ani","\u201cI thank You\u201d, for another morning"]:h<18?["טוֹב לְהֹדוֹת לַה׳","Tov l'hodot laHashem","\u201cIt is good to give thanks to Hashem\u201d (Tehillim/Psalms 92)"]:["תּוֹדָה","Todah","\u201cThank you\u201d. What was good today?"];
+  $("greet").innerHTML=`<span lang="he">${g[0]}</span><i>${g[1]}</i><span>${g[2]}</span>`;
 }
 function render(){
   const n=seeds.length,tk=dayKey(Date.now()),td=seeds.filter(s=>dayKey(s.ts)===tk).length;
@@ -229,7 +275,7 @@ function render(){
   const sample=!typed.length;
   let list=(sample?SAMPLES:typed).filter(s=>(filt==="all"||s.cat===filt)&&(!q||(s.text+" "+s.q).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
   $("samplenote").hidden=!sample;
-  $("notes").innerHTML=list.length?list.map(s=>{const c=CATS[s.cat]||CATS.small;return `<article class="note${sample?" sample":""}" style="--c:${c.c}"><div class="nh"><span class="dot"></span>${c.en}<span lang="he">${c.he}</span></div><p class="nq">${esc(s.q)}</p><p class="nt">${esc(s.text)}</p><div class="nf"><time>${fmt(s.ts)}</time>${sample?"":(s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:"")+`<button data-del="${esc(s.id)}">Delete</button>`}</div></article>`}).join(""):`<p class="empty">Nothing matches yet.</p>`;
+  $("notes").innerHTML=list.length?list.map(s=>{const c=CATS[s.cat]||CATS.small;return `<article class="note${sample?" sample":""}" style="--c:${c.c}"><div class="nh"><span class="dot"></span>${c.en}<span lang="he">${c.he}</span></div><p class="ntr"><i>${c.tr}</i> · ${c.mean.split(":")[0]}</p><p class="nq">${esc(s.q)}</p><p class="nt">${esc(s.text)}</p><div class="nf"><time>${fmt(s.ts)}</time>${sample?"":(s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:"")+`<button data-del="${esc(s.id)}">Delete</button>`}</div></article>`}).join(""):`<p class="empty">Nothing matches yet.</p>`;
 }
 function show(v){
   view=v;
@@ -241,7 +287,8 @@ function show(v){
 function fill(){
   const c=CATS[cur.cat];
   $("sheet").querySelector(".card").style.setProperty("--c",c.c);
-  $("pc").textContent=c.en+" · "+c.tr;$("phe").textContent=c.he;$("pq").textContent=cur.q;$("psrc").textContent=c.src;
+  $("pc").textContent=c.en;$("phe").textContent=c.he;$("ptr").textContent=c.tr;$("pmean").textContent=c.mean;$("pq").textContent=cur.q;
+  $("teach").innerHTML=`<p lang="he" dir="rtl">${c.th}</p><p><i>${c.tt}</i></p><p>\u201c${c.te}\u201d</p><small>${c.ts}</small>`;
 }
 function openSheet(d){cur=cur&&d?cur:draw();fill();$("sheet").hidden=false;$("keep").focus()}
 function closeSheet(){$("sheet").hidden=true;$("txt").value="";$("pom").focus()}
@@ -284,13 +331,14 @@ $("notes").addEventListener("click",async e=>{
   const d=e.target.closest("[data-del]"),c=e.target.closest("[data-copy]");
   if(d){const s=seeds.find(x=>x.id===d.dataset.del);if(!s)return;drop(s.id);render();toast("Note deleted",()=>{put(s);render()})}
   if(c){const s=seeds.find(x=>x.id===c.dataset.copy);if(!s)return;
-    try{await navigator.clipboard.writeText("I was practicing hakarat hatov today and thought of you. "+s.text+" Thank you!");toast("Copied. Paste it into a message to them")}catch(err){toast("Couldn't copy here. Try selecting the text")}}
+    try{await navigator.clipboard.writeText("I was practicing hakarat hatov (recognizing the good) today and thought of you. "+s.text+" Thank you!");toast("Copied. Paste it into a message to them")}catch(err){toast("Couldn't copy here. Try selecting the text")}}
 });
 $("tundo").addEventListener("click",()=>{if(undoFn){undoFn();undoFn=null}$("toast").classList.remove("on")});
 window.addEventListener("hashchange",()=>{show(location.hash==="#board"?"board":"tree");render()});
 
 function start(data){
   greet();
+  $("glist").innerHTML=GLOSS.map(g=>`<div><b>${g[0]}</b><span lang="he">${g[1]}</span><p>${g[2]}</p></div>`).join("")+Object.values(CATS).filter(c=>c.tr!=="Mitzvot").map(c=>`<div><b>${c.tr}</b><span lang="he">${c.he}</span><p>${c.mean}</p></div>`).join("");
   show(data.view||(location.hash==="#board"?"board":"tree"));
   render();
   if(data.cur&&data.open){cur=data.cur;openSheet(true);$("txt").value=data.draft||""}
