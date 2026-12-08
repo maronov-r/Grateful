@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimon Gratitude</title>
+<meta name="claude:search" content="A tap-to-play gratitude app built around a pomegranate and Jewish values. Tap the pomegranate and a seed pops out with a prompt about Hashem, mitzvot, people, the body or creation; answer it in your head or write it down. Every gratitude is a seed toward 613, and written ones are pinned to a board of notes. Like a daily gratitude journal or a hakarat hatov practice.">
+<meta name="theme-color" content="#a3122b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and tender: a small daily ritual, warm, never preachy
+   IDEA a pomegranate on the table, 613 seeds like the 613 mitzvot; each gratitude is a seed
+   PICTURE one large shaded pomegranate you tap; a ruby seed flies out carrying the prompt
+   COLOUR blush ground, pomegranate crimson, leaf green, a gold accent for milestones
+   TYPE Frank Ruhl Libre (Hebrew and Latin) for display + Rubik for text
+   LAYOUT one-screen app: title and tabs on top, pomegranate centred, seed meter under it; board is a grid of notes */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f3,#1a0a0f);--ink:light-dark(#2b0a13,#fbe8ec);--mut:light-dark(#7b4f5a,#c9a0aa);--card:light-dark(#ffffff,#2a1219);--line:light-dark(#f0d2d6,#45202a);--ruby:light-dark(#b3122e,#ff5a6e);--deep:#a3122b;--leaf:#3d7a4b;--gold:light-dark(#9a6a00,#f0b94a);--glow:light-dark(#ffe1e1,#3a121c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2{font-family:"Frank Ruhl Libre",Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+[lang=he]{font-family:"Frank Ruhl Libre",serif}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;padding:18px max(4vw,16px) 12px;background:var(--deep);color:#fff4f3}
+.top h1{font-size:clamp(32px,6vw,44px);font-weight:700}
+.top h1 span{font-weight:500;opacity:.8;margin-inline-start:.3em}
+.top p{margin:4px 0 0;font-size:15px;opacity:.9}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;color:#fff4f3;min-height:44px;padding:0 18px;border-radius:999px;font-weight:500}
+.tabs button[aria-pressed=true]{background:#fff4f3;color:var(--deep)}
+.tabs button:focus-visible,.btn:focus-visible,#pom:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+main{flex:1;display:flex;flex-direction:column}
+.view{flex:1;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+#v-tree{align-items:center;justify-content:center;padding:16px;background:radial-gradient(closest-side at 50% 46%,var(--glow),transparent)}
+.stage{position:relative;display:grid;place-items:center}
+#pom{border:0;background:none;padding:0;border-radius:50%;-webkit-tap-highlight-color:transparent}
+#pom svg{display:block;height:clamp(230px,48svh,430px);width:auto;transition:transform .15s}
+#pom:active svg{transform:scale(.97)}
+#pom.shake svg{animation:shake .45s}
+@keyframes shake{20%{transform:rotate(-6deg)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.crack{opacity:0;transition:opacity .2s}
+#pom.shake .crack{opacity:1}
+#fly{position:absolute;left:50%;top:38%;width:34px;margin-left:-17px;pointer-events:none;opacity:0}
+#fly.go{animation:fly .6s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translateY(0) scale(.5) rotate(0)}70%{opacity:1;transform:translateY(-150px) scale(1.5) rotate(200deg)}100%{opacity:0;transform:translateY(-170px) scale(1.7) rotate(260deg)}}
+.hint{margin:6px 0 14px;font-family:"Frank Ruhl Libre",serif;font-size:22px;color:var(--ruby);text-align:center}
+.meter{width:min(440px,100%);text-align:center}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),#e2364e);border-radius:99px;transition:width .5s}
+.meter p{margin:8px 0 0;color:var(--mut);font-size:15px}
+.meter b{color:var(--ink);font-size:18px}
+.pulse{animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.35);color:var(--ruby)}}
+#v-board{padding:20px max(4vw,16px) 40px;gap:16px;max-width:1240px;width:100%;margin:0 auto}
+.bhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 28px;align-items:center}
+.bhead h2{font-size:clamp(28px,4vw,36px)}
+.bhead p{margin:6px 0 0;color:var(--mut)}
+.g613{display:flex;flex-wrap:wrap;gap:3px}
+.g613 i{width:7px;height:9px;border-radius:50% 50% 45% 45%;background:var(--line)}
+.g613 i.on{background:var(--ruby)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);flex:1 1 220px;max-width:340px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;align-items:start}
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 10px;border-top:6px solid var(--c)}
+.note.sample{opacity:.75;border-style:dashed}
+.nh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.nh [lang=he]{margin-inline-start:auto;font-size:15px}
+.nq{margin:8px 0 4px;font-size:14px;color:var(--mut)}
+.nt{margin:0 0 10px;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nf{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut)}
+.nf time{margin-inline-end:auto;white-space:nowrap}
+.nf button{border:0;background:none;color:var(--mut);min-height:36px;padding:0 8px;border-radius:8px;font-size:13px}
+.nf button:hover{background:var(--glow);color:var(--ink)}
+.small{font-size:14px;color:var(--mut);margin:0}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px}
+.sheet{position:fixed;inset:0;background:rgba(30,4,10,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}
+.sheet[hidden]{display:none}
+.card{position:relative;width:min(560px,100%);background:var(--card);border-radius:22px;padding:22px 22px 18px;box-shadow:0 10px 40px rgba(60,0,15,.3);border-top:8px solid var(--c,var(--deep));animation:up .3s ease-out;max-height:calc(100% - 12px);overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:700px){.sheet{align-items:center}}
+.cathead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-inline-end:40px}
+.cathead .chip{border:0;background:var(--c);color:#fff;min-height:28px;font-weight:500}
+.cathead [lang=he]{font-size:20px;color:var(--mut)}
+.prompt{font-family:"Frank Ruhl Libre",serif;font-size:clamp(23px,4vw,28px);line-height:1.2;margin:14px 0 16px;text-wrap:balance}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--ruby);outline-offset:1px}
+.src{font-size:13px;color:var(--mut);margin:12px 0 16px;font-style:italic}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:48px;border-radius:14px;padding:0 18px;white-space:nowrap;font-weight:500;border:1px solid var(--line);background:var(--card)}
+.btn.primary{flex:1;background:var(--deep);color:#fff;border-color:var(--deep);font-size:17px}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;font-size:26px;color:var(--mut);border-radius:50%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
+#toast.on{opacity:1;pointer-events:auto}
+#toast button{border:0;background:none;color:var(--gold);font-weight:600;min-height:36px}
+@media(max-width:600px){.bhead{grid-template-columns:minmax(0,1fr)}.top{align-items:center}.tabs{width:100%}.tabs button{flex:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Rimon <span lang="he">רִמּוֹן</span></h1><p id="greet">Modeh ani: I thank You</p></div>
+  <nav class="tabs" aria-label="Views"><button data-v="tree" aria-pressed="true">Pomegranate</button><button data-v="board" aria-pressed="false">Board <span id="nb"></span></button></nav>
+</header>
+<main>
+  <section id="v-tree" class="view">
+    <div class="stage">
+      <button id="pom" aria-label="Tap the pomegranate for a gratitude prompt">
+        <svg viewBox="0 0 300 320" aria-hidden="true">
+          <defs>
+            <radialGradient id="gb" cx="36%" cy="34%" r="75%"><stop offset="0" stop-color="#ff8a93"/><stop offset=".42" stop-color="#d81b36"/><stop offset="1" stop-color="#7a0a1e"/></radialGradient>
+            <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fa36b"/><stop offset="1" stop-color="#2f6340"/></linearGradient>
+            <clipPath id="cb"><path id="bodyp" d="M150 72C232 70 272 132 268 192C264 256 214 294 150 293C86 294 36 256 32 192C28 132 68 70 150 72Z"/></clipPath>
+            <symbol id="seed" viewBox="0 0 34 40"><path d="M17 2C27 8 32 18 30 27C28 35 22 38 17 38C12 38 6 35 4 27C2 18 7 8 17 2Z" fill="#e0213f"/><path d="M17 2C27 8 32 18 30 27C28 35 22 38 17 38C22 30 22 14 17 2Z" fill="#a50f27"/><ellipse cx="11" cy="16" rx="3.5" ry="6" fill="#fff" opacity=".6"/></symbol>
+          </defs>
+          <ellipse cx="150" cy="302" rx="100" ry="11" fill="#5a0715" opacity=".18"/>
+          <path d="M175 50C200 22 242 22 258 32C240 58 204 66 175 50Z" fill="url(#gl)"/>
+          <path d="M178 49C205 40 230 34 252 33" stroke="#24502f" stroke-width="2" fill="none"/>
+          <use href="#bodyp" fill="url(#gb)"/>
+          <g clip-path="url(#cb)">
+            <ellipse cx="225" cy="250" rx="120" ry="95" fill="#4a0412" opacity=".28"/>
+            <path d="M60 140C70 100 105 80 150 78" stroke="#fff" stroke-width="5" fill="none" opacity=".35" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="102" cy="138" rx="26" ry="14" transform="rotate(-35 102 138)" fill="#fff" opacity=".33"/>
+          <path d="M127 82L131 52H169L173 82Z" fill="#8c0c22"/>
+          <path d="M124 56L114 22L136 42L142 12L150 38L158 12L164 42L186 22L176 56Z" fill="#a3122b"/>
+          <path d="M124 56L114 22L136 42L142 12L150 38" fill="none" stroke="#ff6b7a" stroke-width="2" opacity=".6"/>
+          <ellipse cx="150" cy="56" rx="26" ry="6" fill="#5e0716"/>
+          <path class="crack" d="M150 104L141 128L156 146L144 170L153 186" stroke="#3e0310" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <svg id="fly" viewBox="0 0 34 40" aria-hidden="true"><use href="#seed"/></svg>
+    </div>
+    <p class="hint" id="hint">Tap the pomegranate</p>
+    <div class="meter"><div class="bar"><i id="fill"></i></div><p><b id="cnt">0</b> of 613 seeds · <span id="today">0 today</span></p></div>
+  </section>
+  <section id="v-board" class="view" hidden>
+    <div class="bhead">
+      <div><h2>Your board</h2><p id="bsum">Every seed counts toward 613. The ones you write down live here.</p></div>
+      <div class="g613" id="g613" aria-label="Seeds collected out of 613"></div>
+    </div>
+    <div class="tools"><input id="q" type="search" placeholder="Search your notes" aria-label="Search your notes"><div class="chips" id="chips"></div></div>
+    <p id="samplenote" class="small" hidden>Examples of what a note looks like. They go away when you write your first one.</p>
+    <div class="notes" id="notes"></div>
+    <p class="small" id="where"></p>
+  </section>
+</main>
+<div id="sheet" class="sheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pq">
+    <button id="close" class="x" aria-label="Close">×</button>
+    <div class="cathead"><span class="chip" id="pc"></span><span lang="he" id="phe"></span></div>
+    <p id="pq" class="prompt"></p>
+    <label for="txt">Write it down if you like. Written seeds go on your board.</label>
+    <textarea id="txt" rows="3" placeholder="I'm grateful for…"></textarea>
+    <p class="src" id="psrc"></p>
+    <div class="acts"><button id="other" class="btn">Another</button><button id="keep" class="btn primary">Thank You, Hashem</button></div>
+  </div>
+</div>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
+<script>
+{
+const CATS={
+  body:{en:"Your body",tr:"Asher Yatzar",he:"אֲשֶׁר יָצַר",c:"#c0122f",src:"From the blessing Asher Yatzar, said many times a day: Blessed are You, who heals all flesh and does wonders."},
+  world:{en:"Creation",tr:"Ma'aseh Bereishit",he:"מַעֲשֵׂה בְרֵאשִׁית",c:"#3d7a4b",src:"Oseh ma'aseh bereishit: the blessing on seeing mountains, lightning and the wonders of creation."},
+  people:{en:"People",tr:"Hakarat HaTov",he:"הַכָּרַת הַטּוֹב",c:"#b0581a",src:"Moshe did not strike the Nile himself, because its water once protected him (Rashi on Shemot 7:19). Even water deserves thanks."},
+  small:{en:"Small things",tr:"Shehakol",he:"שֶׁהַכֹּל",c:"#9b2f6b",src:"Shehakol nihyeh bidvaro: everything came to be by His word, even a glass of water."},
+  mitzvot:{en:"Mitzvot",tr:"Mitzvot",he:"מִצְווֹת",c:"#866000",src:"Mitzvah goreret mitzvah: one mitzvah brings another (Pirkei Avot 4:2)."},
+  hard:{en:"Hard days",tr:"Gam Zu L'Tovah",he:"גַּם זוּ לְטוֹבָה",c:"#574a8c",src:"Nachum Ish Gamzu said of every hardship, \"This too is for the good\" (Taanit 21a)."},
+  portion:{en:"What you have",tr:"Sameach B'Chelko",he:"שָׂמֵחַ בְּחֶלְקוֹ",c:"#236f80",src:"Who is rich? One who is happy with their portion (Pirkei Avot 4:1)."}
+};
+const P={
+  body:["Name one part of your body that worked today without you asking it to.","Take one slow breath. What does it feel like to simply breathe?","What did your hands help you do today?","Your eyes are reading this. What's the most beautiful thing they saw this week?","Think of a time you were sick and got better. What healed?","Your legs carried you somewhere today. Where?","What's a sound you heard today that you're glad you could hear?","Your heart hasn't stopped once today. What did it carry you through?"],
+  world:["Look outside. What's one thing in the sky right now?","What's your favourite kind of weather, and when did you last get it?","Name a fruit or vegetable you love. Someone had to plant it.","What animal makes you smile? What did Hashem get just right with it?","When did you last stop for a sunrise or sunset?","Rain, a shower, a cold drink: which water did you enjoy today?","What place in nature feels peaceful to you?","Pick a colour you saw today. Where was it?"],
+  people:["Who made your week a little easier? What did they do?","Who taught you something you still use?","Think of someone in your family. What's one thing you love about them?","Who could you thank today that you haven't yet?","Who made you laugh recently?","Who helps you that you rarely notice: a driver, a teacher, a cook?","Think of a friend who stuck by you. What did that mean to you?","Who davens for you, or would if you asked?"],
+  small:["What's the last thing you ate or drank? Where did it come from?","What's something in your room you'd miss if it disappeared?","Name one small thing that went right today.","What song, smell or taste made today better?","What do you use every day that works so well you forget it exists?","You slept in a bed last night. What else kept you safe and warm?","What made you smile in the last hour?","What are you looking forward to this week?"],
+  mitzvot:["What mitzvah did you get to do today?","What's one act of chesed you could do tomorrow?","When did someone do a mitzvah for you?","Which mitzvah do you enjoy most, and why?","Think of your last Shabbat. What was the best moment?","Which brachah did you say today with real kavanah?","Is there tzedakah you could give this week? Who would it help?","What Torah idea has stayed with you lately?"],
+  hard:["What's hard right now? Is there a small good hiding inside it?","Think of a past struggle. What did it teach you?","What problem turned out better than you feared?","Who showed up for you during a hard time?","What are you stronger at now because it was difficult?","Today wasn't perfect. What still went okay?","What are you getting through right now, one day at a time?","When did a \"no\" turn out to be a gift?"],
+  portion:["What's something you own that you're really glad to have?","Name three things you have today that you once wished for.","What talent or strength did Hashem give you?","What about your life would amaze you from ten years ago?","What do you have enough of right now?","What do you have that many people don't?","What are you grateful for about where you live?","If you could keep only one thing you love, what would it be?"]
+};
+const SAMPLES=[
+  {id:"x1",cat:"people",q:"Who made your week a little easier? What did they do?",text:"My sister drove me to the train when it was pouring. She didn't even complain.",ts:Date.now()-864e5},
+  {id:"x2",cat:"body",q:"Take one slow breath. What does it feel like to simply breathe?",text:"Cold air on the walk to shul. I could feel every breath.",ts:Date.now()-1728e5},
+  {id:"x3",cat:"mitzvot",q:"Think of your last Shabbat. What was the best moment?",text:"Singing Shalom Aleichem with everyone around the table, all off-key.",ts:Date.now()-2592e5}
+];
+const MILE={1:"Your first seed!",18:"Chai! 18 seeds.",36:"Double chai! 36 seeds.",100:"100 seeds. Rabbi Meir taught 100 brachot a day.",248:"248 seeds, one for each positive mitzvah.",365:"365 seeds, a full year of days.",500:"500 seeds!",613:"613! A whole pomegranate. Mazal tov!"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+const fmt=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const LK="rimon.seeds.v1";
+const loadLocal=()=>{try{const a=JSON.parse(localStorage.getItem(LK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(seeds))}catch(e){}};
+let seeds=loadLocal(),col=null,view="tree",cur=null,deck=[],filt="all",undoFn=null,tt=0;
+
+function draw(){
+  if(!deck.length){for(const k in P)P[k].forEach(q=>deck.push({cat:k,q}));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  return deck.pop();
+}
+function greet(){
+  const h=new Date().getHours();
+  $("greet").textContent=h<12?"Modeh ani: I thank You, for another morning":h<18?"Tov l'hodot laHashem: it is good to give thanks (Tehillim 92)":"Every seed is a brachah. What was good today?";
+}
+function render(){
+  const n=seeds.length,tk=dayKey(Date.now()),td=seeds.filter(s=>dayKey(s.ts)===tk).length;
+  $("cnt").textContent=n;
+  $("today").textContent=td+" today";
+  $("fill").style.width=(Math.min(n,613)/613*100)+"%";
+  $("hint").textContent=n?"Tap for another seed":"Tap the pomegranate";
+  const typed=seeds.filter(s=>s.text);
+  $("nb").textContent=typed.length?"("+typed.length+")":"";
+  const g=$("g613");
+  if(!g.children.length)g.innerHTML="<i></i>".repeat(613);
+  [...g.children].forEach((c,i)=>c.classList.toggle("on",i<n));
+  $("bsum").textContent=n>=613?"A whole pomegranate: "+n+" seeds. Keep going!":n+" of 613 seeds collected, "+typed.length+" written down.";
+  const counts={};typed.forEach(s=>counts[s.cat]=(counts[s.cat]||0)+1);
+  $("chips").innerHTML=`<button class="chip" data-f="all" aria-pressed="${filt==="all"}">All</button>`+Object.keys(CATS).filter(k=>counts[k]||filt===k).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}" style="--c:${CATS[k].c}"><span class="dot"></span>${CATS[k].en} ${counts[k]||0}</button>`).join("");
+  const q=$("q").value.trim().toLowerCase();
+  const sample=!typed.length;
+  let list=(sample?SAMPLES:typed).filter(s=>(filt==="all"||s.cat===filt)&&(!q||(s.text+" "+s.q).toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
+  $("samplenote").hidden=!sample;
+  $("notes").innerHTML=list.length?list.map(s=>{const c=CATS[s.cat]||CATS.small;return `<article class="note${sample?" sample":""}" style="--c:${c.c}"><div class="nh"><span class="dot"></span>${c.en}<span lang="he">${c.he}</span></div><p class="nq">${esc(s.q)}</p><p class="nt">${esc(s.text)}</p><div class="nf"><time>${fmt(s.ts)}</time>${sample?"":(s.cat==="people"?`<button data-copy="${esc(s.id)}">Copy thank-you</button>`:"")+`<button data-del="${esc(s.id)}">Delete</button>`}</div></article>`}).join(""):`<p class="empty">Nothing matches yet.</p>`;
+}
+function show(v){
+  view=v;
+  $("v-tree").hidden=v!=="tree";$("v-board").hidden=v!=="board";
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  const want=v==="board"?"#board":"";
+  if(location.hash!==want)try{history.replaceState(null,"",want||location.pathname+location.search)}catch(e){}
+}
+function fill(){
+  const c=CATS[cur.cat];
+  $("sheet").querySelector(".card").style.setProperty("--c",c.c);
+  $("pc").textContent=c.en+" · "+c.tr;$("phe").textContent=c.he;$("pq").textContent=cur.q;$("psrc").textContent=c.src;
+}
+function openSheet(d){cur=cur&&d?cur:draw();fill();$("sheet").hidden=false;$("keep").focus()}
+function closeSheet(){$("sheet").hidden=true;$("txt").value="";$("pom").focus()}
+function toast(m,undo){
+  $("tmsg").textContent=m;undoFn=undo||null;$("tundo").hidden=!undo;$("toast").classList.add("on");
+  clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2600);
+}
+function put(s){
+  seeds.push(s);
+  if(col)col.doc(s.id).set(s).catch(()=>{saveLocal();toast("Saved on this device only")});else saveLocal();
+}
+function drop(id){
+  seeds=seeds.filter(s=>s.id!==id);
+  if(col)col.doc(id).delete().catch(()=>{});else saveLocal();
+}
+$("pom").addEventListener("click",()=>{
+  const p=$("pom"),f=$("fly");
+  p.classList.remove("shake");f.classList.remove("go");void p.offsetWidth;
+  p.classList.add("shake");f.classList.add("go");
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  cur=null;
+  setTimeout(()=>openSheet(),matchMedia("(prefers-reduced-motion: reduce)").matches?0:520);
+});
+$("keep").addEventListener("click",()=>{
+  const text=$("txt").value.trim();
+  const s={id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),cat:cur.cat,q:cur.q,text,ts:Date.now()};
+  put(s);closeSheet();cur=null;render();
+  const n=seeds.length;
+  $("cnt").classList.remove("pulse");void $("cnt").offsetWidth;$("cnt").classList.add("pulse");
+  toast(MILE[n]||("Seed "+n+" collected"+(text?", pinned to your board":"")));
+});
+$("other").addEventListener("click",()=>{cur=draw();fill()});
+$("close").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){show(b.dataset.v);render()}});
+$("q").addEventListener("input",render);
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filt=b.dataset.f;render()}});
+$("notes").addEventListener("click",async e=>{
+  const d=e.target.closest("[data-del]"),c=e.target.closest("[data-copy]");
+  if(d){const s=seeds.find(x=>x.id===d.dataset.del);if(!s)return;drop(s.id);render();toast("Note deleted",()=>{put(s);render()})}
+  if(c){const s=seeds.find(x=>x.id===c.dataset.copy);if(!s)return;
+    try{await navigator.clipboard.writeText("I was practicing hakarat hatov today and thought of you. "+s.text+" Thank you!");toast("Copied. Paste it into a message to them")}catch(err){toast("Couldn't copy here. Try selecting the text")}}
+});
+$("tundo").addEventListener("click",()=>{if(undoFn){undoFn();undoFn=null}$("toast").classList.remove("on")});
+window.addEventListener("hashchange",()=>{show(location.hash==="#board"?"board":"tree");render()});
+
+function start(data){
+  greet();
+  show(data.view||(location.hash==="#board"?"board":"tree"));
+  render();
+  if(data.cur&&data.open){cur=data.cur;openSheet(true);$("txt").value=data.draft||""}
+  window.claude?.hot?.snapshot?.(()=>({view,cur,open:!$("sheet").hidden,draft:$("txt").value}));
+  connect();
+}
+async function connect(){
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const cc=db.collection("data/users/"+id);let migrated=false;
+    cc.onSnapshot(snap=>{
+      const arr=snap.docs.map(d=>({...d.data()})).filter(s=>s&&s.id);
+      if(!snap.metadata?.fromCache&&!migrated){
+        migrated=true;const have=new Set(arr.map(s=>s.id));
+        const local=loadLocal().filter(s=>s&&s.id&&!have.has(s.id));
+        local.forEach(s=>{arr.push(s);cc.doc(s.id).set(s).catch(()=>{})});
+        try{localStorage.removeItem(LK)}catch(e){}
+      }
+      if(!migrated&&!arr.length)return;
+      col=cc;seeds=arr.sort((a,b)=>a.ts-b.ts);render();
+      $("where").textContent="Your seeds are saved to your Claude account, so they follow you to any device.";
+    },()=>{});
+  }catch(e){}
+}
+$("where").textContent="Your seeds are saved in this browser on this device.";
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

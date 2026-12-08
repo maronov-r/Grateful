@@ -1,0 +1,9 @@
+{
+  "name": "Rimon Gratitude",
+  "short_name": "Rimon",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff4f3",
+  "theme_color": "#a3122b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
